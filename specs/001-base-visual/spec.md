@@ -45,7 +45,7 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
 | Texto deshabilitado | #66717E |
 | Fila seleccionada en tablas | #D7ECEE |
 | Fila bajo el mouse en tablas | #EEF3F5 |
-| Indicador de foco | #0F6E78 (borde, no texto) |
+| Indicador de foco | #0F6E78 en campos de texto, tablas y demás elementos sin relleno de color; #FFFFFF sobre el relleno en los botones principal, destructivo y de la barra lateral (borde, no texto) |
 | Bordes | #D9E2E7 (no se usa para texto) |
 | Destructivo | #B42318, con texto #FFFFFF |
 
@@ -67,6 +67,16 @@ El color destructivo es solo para acciones que destruyen o cancelan datos (por e
 | #52606D | #F5F7F8 | ≈ 6,0:1 |
 | #66717E | #FFFFFF | ≈ 5,0:1 |
 | #66717E | #F5F7F8 | ≈ 4,6:1 |
+
+**Pares del indicador de foco** (no es texto: mínimo 3:1; el test de RF-13 lo recalcula exacto):
+
+| Indicador | Se dibuja sobre | Contraste |
+| --- | --- | --- |
+| #0F6E78 | #FFFFFF (superficie, campos) | ≈ 5,96:1 |
+| #0F6E78 | #F5F7F8 (fondo) | ≈ 5,55:1 |
+| #FFFFFF | #0F6E78 (botón principal) | ≈ 5,96:1 |
+| #FFFFFF | #B42318 (botón destructivo) | ≈ 6,57:1 |
+| #FFFFFF | #0B3B4F (botón inactivo de la barra lateral) | ≈ 12,0:1 |
 
 - **Tipografía única:** Segoe UI, en todos los textos de las ventanas de la app.
 - **Tamaños de texto** (lista cerrada):
@@ -98,7 +108,7 @@ El color destructivo es solo para acciones que destruyen o cancelan datos (por e
 - RF-10: EL SISTEMA usa solo colores de la paleta "Clínica serena" en todas las ventanas de la app. Única excepción hasta la spec 002: los colores que ya indican si un horario está libre u ocupado en Programar turno. *Se comprueba:* test que recorre todo el código de las pantallas y diálogos y falla si encuentra un color fijado fuera de la paleta (salvo esa excepción); revisión manual de cada ventana de la app. El test no recorre el código que genera los gráficos de reportes.
 - RF-11: EL SISTEMA define la paleta, la tipografía y los tamaños de texto en un solo lugar: cambiar un valor ahí lo cambia en todas las ventanas de la app. *Se comprueba:* test que falla si aparece un color fijado o una tipografía fijada fuera de ese lugar (con la excepción de RF-10); paso manual cambiando un color.
 - RF-12: EL SISTEMA cumple el contraste mínimo AA en todos los pares de texto y fondo de la tabla de pares de la paleta. *Se comprueba:* test que calcula el contraste de cada par y falla si alguno da menos de 4,5:1.
-- RF-13: EL SISTEMA muestra el indicador de foco en el elemento que tiene el foco, con el color de la paleta, y ese color contrasta al menos 3:1 con el fondo de la ventana y con la superficie. *Se comprueba:* test de contraste; paso manual recorriendo una sección con Tab.
+- RF-13: EL SISTEMA muestra un indicador de foco en el elemento que tiene el foco. En campos de texto, tablas y demás elementos sin relleno de color, el indicador es #0F6E78. En los botones rellenos (principal, destructivo y los de la barra lateral), es #FFFFFF dibujado sobre el relleno. En todos los casos contrasta al menos 3:1 con el color sobre el que se dibuja (tabla "Pares del indicador de foco"). *Se comprueba:* test que calcula el contraste de cada par del indicador y falla si alguno da menos de 3:1; paso manual recorriendo una sección y un diálogo con Tab, comprobando que el indicador se ve en un campo, en una tabla y en un botón principal (y en un botón destructivo si alguna ventana de la app lo usa).
 - RF-14: EL SISTEMA muestra todos los textos de las ventanas de la app con la tipografía única y solo con los tamaños de la lista cerrada. *Se comprueba:* el test de RF-11 y revisión manual.
 - RF-15: EL SISTEMA reemplaza los colores propios de la ventana del reporte de pacientes atendidos y del diálogo de rango de fechas, incluido el botón verde, por colores de la paleta. *Se comprueba:* abrir ambos diálogos y revisar; queda cubierto por los tests de RF-10 y RF-12.
 - RF-16: EL SISTEMA muestra la tabla de Turnos dentro de su recuadro "Turnos", con su barra de desplazamiento al lado. *Se comprueba:* abriendo la sección Turnos.
@@ -146,10 +156,18 @@ El color destructivo es solo para acciones que destruyen o cancelan datos (por e
 - La fecha del encabezado (dd/mm/aaaa) queda en la 001: es un texto nuevo que ningún código vuelve a leer, así que no afecta lo que se movió a la 003.
 - Completé la paleta con fondo de sección activa (#0F6E78), fila seleccionada (#D7ECEE), fila bajo el mouse (#EEF3F5), indicador de foco (#0F6E78), texto deshabilitado (#66717E) y fondos de encabezado y campos (#FFFFFF), todos derivados de los colores aprobados.
 - El texto deshabilitado también cumple 4,5:1, aunque las pautas lo eximen, para que todos los pares de la tabla sigan la misma regla.
-- El indicador de foco no es texto: se exige 3:1, que es lo que piden las pautas para bordes e indicadores.
+- El indicador de foco no es texto: se exige 3:1 contra el color sobre el que se dibuja, que es lo que piden las pautas para bordes e indicadores (ver "Cambios").
 - La carpeta concreta que recorre el test de colores va en el plan. La spec dice "el código de las pantallas y diálogos, no el de los gráficos de reportes".
 - Las ventanas que no dibuja la app (avisos nativos, selector de archivos, calendario desplegable, gráfico) quedan fuera de la paleta porque su aspecto lo pone el sistema o la herramienta de gráficos.
 - Conflicto entre maximizada y tamaño mínimo: la app abre maximizada, el mínimo se aplica al restaurar y en pantallas chicas el mínimo es la pantalla.
 
 ## Dudas abiertas
 Ninguna.
+
+## Cambios
+- 2026-12-03 — RF-13 (indicador de foco), aprobado por el usuario.
+  - Antes: el indicador era siempre #0F6E78, con 3:1 contra el fondo de la ventana y la superficie.
+  - Ahora: es #0F6E78 en campos, tablas y elementos sin relleno, y #FFFFFF sobre el relleno en los botones principal y destructivo. El contraste se mide contra el color sobre el que se dibuja.
+  - Se sumó la tabla "Pares del indicador de foco" y se amplió la comprobación manual.
+  - Motivo: en la prueba técnica (T1), un indicador #0F6E78 sobre el botón principal #0F6E78 no se ve.
+  - Agregado del planificador, para que la regla general de 3:1 se cumpla: los botones de la barra lateral también son rellenos y llevan el indicador blanco. Con #0F6E78 sobre #0B3B4F el contraste sería de cerca de 2:1. Se sumó el par #FFFFFF sobre #0B3B4F.

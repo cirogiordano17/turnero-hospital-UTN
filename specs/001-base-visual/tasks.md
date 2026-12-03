@@ -32,18 +32,27 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
 
 - [ ] **T3. Paleta en un solo lugar y test de contraste.** RF-10, RF-12, RF-13, RF-14
   - Primero `tests/test_paleta.py`, que falla.
-  - Después `frontend/styles/paleta.py`, con `PALETA`, `PARES_TEXTO_FONDO`, `COLORES_HORARIO_PROVISORIOS`, `FUENTES` y `contraste()`.
-  - Hecho cuando: pasan `test_pares_cumplen_minimo`, `test_contraste_valores_conocidos`, `test_pares_usan_colores_de_la_paleta` y `test_fuentes_lista_cerrada`, y `python -m pytest tests/ -q` está en verde.
+  - Después `frontend/styles/paleta.py`, con `PALETA`, `PARES_TEXTO_FONDO`, `PARES_FOCO` (los 5 pares de la spec), `COLORES_HORARIO_PROVISORIOS`, `FUENTES` y `contraste()`.
+  - Hecho cuando: pasan `test_pares_cumplen_minimo`, `test_pares_foco_cumplen_minimo`, `test_contraste_valores_conocidos`, `test_pares_usan_colores_de_la_paleta` y `test_fuentes_lista_cerrada`, y `python -m pytest tests/ -q` está en verde.
 
 - [ ] **T4. Tema "clinica_serena" con ttkbootstrap.** RF-10, RF-11, RF-13, RF-14
-  - Reescribir `frontend/styles/theme.py` para aplicar el tema y las fuentes desde `paleta.py`, con `COLORES_TEMA` expuesto. Sale `sv_ttk`.
-  - En `main_window.py`, la raíz pasa a ser la ventana de ttkbootstrap (todavía con pestañas).
-  - Actualizar la línea de stack de `AGENTS.md` y `manifest.md` (sv-ttk → ttkbootstrap; tkcalendar sigue hasta T9).
-  - Hecho cuando: `test_colores_del_tema_en_la_paleta` pasa, los tests están en verde y la app abre con `python -m frontend.app` con los colores y la tipografía nuevos, sin tracebacks en la terminal.
+  - Reescribir `frontend/styles/theme.py`. Sale `sv_ttk`.
+    - El tema se registra con `ThemeDefinition("clinica_serena", COLORES_TEMA, mode="light")` y `Style().register_theme(...)`, solo si no figura en `theme_names()`.
+    - Fuentes desde `paleta.py`.
+    - Foco blanco en los botones rellenos y `principal` en campos y tablas (RF-13).
+    - Mapas `hover`/`pressed` de `primary.TButton` (#0B3B4F) y `danger.TButton` (#B42318), sobre `background`, `darkcolor`, `lightcolor` y `bordercolor`, repitiendo `disabled`.
+    - Función `activar_fila_bajo_mouse(tabla)`.
+  - En `main_window.py`, la raíz pasa a ser la ventana de ttkbootstrap (todavía con pestañas). Los botones principales existentes se marcan con `bootstyle="primary"` recién en T7 a T9, junto con la limpieza de cada archivo.
+  - Actualizar la línea de stack de `AGENTS.md` y `manifest.md` (sv-ttk → ttkbootstrap 2.2.7; tkcalendar sigue hasta T9).
+  - Hecho cuando:
+    - pasan `test_colores_del_tema_en_la_paleta`, `test_aplicar_tema_dos_veces` y `test_fila_bajo_mouse` (estos dos con pantalla, en `tests/test_ventana_principal.py`, que se crea en esta tarea con el fixture de una sola ventana raíz), y los tests están en verde;
+    - la app abre con `python -m frontend.app` con los colores y la tipografía nuevos, sin tracebacks;
+    - a mano, en una ventana de prueba o en la app, un botón `primary` se pone #0B3B4F con el mouse encima y un `danger` sigue #B42318.
 
 - [ ] **T5. Barra lateral, encabezado y atajos.** RF-1 a RF-7, RF-9, RNF-2
   - Primero los tests de `tests/test_ventana_principal.py` (los que necesitan pantalla se saltean sin ella).
-  - Después `MarcoPrincipal` y `texto_fecha` en `main_window.py`, y `run_app` armado con las cinco vistas reales.
+  - Después `MarcoPrincipal` y `texto_fecha` en `main_window.py`, y `run_app` armado con las cinco vistas reales. Los botones de la barra lateral usan `Lateral.TButton`/`LateralActiva.TButton`, con el indicador de foco blanco.
+  - Se reusa el fixture de T4: una sola ventana raíz por módulo, con `aplicar_tema` (que no vuelve a registrar el tema si ya existe).
   - Hecho cuando: pasan `test_texto_fecha`, `test_orden_y_seccion_inicial`, `test_clic_marca_activa`, `test_atajos`, `test_atajo_no_escribe`, `test_no_reconstruye` y `test_encabezado_y_fecha` (en el equipo de desarrollo, con pantalla, ninguno salteado). Además, en la app real Alt+1 a Alt+5 cambian de sección y, al volver a Turnos, el filtro elegido sigue igual.
 
 - [ ] **T6. Ventana maximizada, tamaño mínimo, tabla de Turnos y título de Reportes.** RF-8, RF-16, RF-17, RF-18, RF-19
@@ -59,14 +68,23 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
 - [ ] **T7. Test de fijados + pantallas, scroll y diálogos de ABM.** RF-10, RF-11, RF-14
   - Crear `tests/test_fijados.py` con la lista `PENDIENTES` (`xfail(strict=True)`) de todos los archivos que hoy fallan.
   - Limpiar y sacar de la lista: las cinco vistas, `widgets/scrollable_frame.py` y los seis diálogos de alta y modificación de paciente, médico y especialidad.
-  - Hecho cuando: esos archivos pasan el test sin xfail y los tests están en verde. A mano: se abren Crear y Modificar paciente, médico y especialidad, y se ven con la paleta y Segoe UI.
+  - En esos archivos, los botones principales pasan a `bootstyle="primary"`, y las tablas de Turnos, Pacientes, Médicos y Especialidades llaman a `activar_fila_bajo_mouse`.
+  - Hecho cuando: esos archivos pasan el test sin xfail y los tests están en verde. A mano:
+    - se abren Crear y Modificar paciente, médico y especialidad, y se ven con la paleta y Segoe UI;
+    - en las cuatro tablas, la fila bajo el mouse se pinta #EEF3F5 y la seleccionada conserva #D7ECEE.
 
 - [ ] **T8. Diálogos de turnos.** RF-10, RF-11, RF-14
   - Limpiar `programar_turno_dialog.py` (libre/ocupado desde `COLORES_HORARIO_PROVISORIOS`), `atender_turno_dialog.py`, `agregar_receta_dialog.py` y `ver_historial_dialog.py`, y sacarlos de `PENDIENTES`.
-  - Hecho cuando: los cuatro pasan el test sin xfail y los tests están en verde. A mano se programa un turno, se atiende con receta y se ve el historial: todo funciona como antes y los textos de las celdas libre/ocupado entran completos.
+  - Botones principales con `bootstyle="primary"`. Las tablas de receta, atención e historial llaman a `activar_fila_bajo_mouse`.
+  - Hecho cuando: los cuatro pasan el test sin xfail y los tests están en verde. A mano:
+    - se programa un turno, se atiende con receta y se ve el historial, y todo funciona como antes;
+    - los textos de las celdas libre/ocupado entran completos;
+    - las tres tablas pintan la fila bajo el mouse.
 
 - [ ] **T9. Diálogos de reportes y salida de tkcalendar.** RF-10, RF-11, RF-14, RF-15
-  - `filtro_fechas_dialog.py` con el `DateEntry` de ttkbootstrap (formato aaaa-mm-dd) y botones ttk; `ventana_reporte_dialog.py` y las dos ventanas de tabla con la paleta.
+  - `filtro_fechas_dialog.py` con el `DateEntry` de ttkbootstrap, `date_format="%Y-%m-%d"` (no `dateformat`, en desuso). `get_date()` devuelve `datetime`: `_aceptar` compara y le pasa al callback `.date()`, para que siga llegando un `date` (RF-20).
+  - Botones ttk: Generar con `bootstyle="primary"`; Cancelar, que solo cierra, sin `danger`.
+  - `ventana_reporte_dialog.py` y las dos ventanas de tabla con la paleta. Las dos tablas llaman a `activar_fila_bajo_mouse`.
   - `PENDIENTES` queda vacía y se borra.
   - En `AGENTS.md` y `manifest.md` se saca tkcalendar.
   - Hecho cuando: ningún archivo importa `tkcalendar` ni `sv_ttk` (búsqueda en el repo), `test_fijados.py` pasa para todos los archivos de `frontend/` sin xfail y los tests están en verde. A mano se generan los cuatro reportes, el rango de fechas devuelve los mismos datos que antes y no hay tracebacks.
