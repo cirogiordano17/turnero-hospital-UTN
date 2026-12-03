@@ -10,7 +10,8 @@
 ## Decisiones
 - `AGENTS.md` es la fuente de reglas; `CLAUDE.md` solo lo importa.
 - Tomadas por defecto el 2026-12-03, revisables:
-  - Frontend: rediseño de escritorio con CustomTkinter (no web), después de la limpieza. Lleva ADR.
+  - Frontend (confirmado por el usuario tras la auditoría `ux-ui`, 4/10): ttkbootstrap (no CustomTkinter: no tiene tabla; ttkbootstrap reemplaza sv-ttk y tkcalendar), dirección visual "Clínica serena" (barra lateral, paleta petróleo, Segoe UI, AA). Lleva ADR y prueba técnica con Python 3.13.
+  - "DAO" se queda: en el código es Data Access Object; el título "Hospital DAO" no se cambia (decisión del usuario).
   - Roles: recepción (programa/cancela turnos, ABM de pacientes y médicos) y médico (su agenda, atención, recetas). Si el login aplica también al escritorio se define en la spec de la API.
   - Baja lógica en lugar de borrado (constitución, punto 9).
   - Consultas con LLM: solo lectura en la primera versión.
@@ -20,7 +21,8 @@
 1. ~~Script de la base~~ hecho y commiteado.
 2. ~~Código viejo~~ hecho.
    - ~~Limpieza chica~~ hecha. Queda: `reports/` sin uso (deuda 9); que la app falle con mensaje claro si falta `.env` (anotado para la API; hoy usa `1234` por decisión del usuario).
-3. `/sdd` rediseño del frontend con CustomTkinter (sanatorio moderno). Agente `ux-ui` para la auditoría.
+3. `/sdd` rediseño del frontend en 6 specs: 001 base visual (spec y plan aprobados 2026-12-03; 10 tareas, próxima: T1 prueba técnica de ttkbootstrap), 002 tablas y acciones, 003 diálogos y feedback, 004 SQL de pantallas a `control/` (deuda 2), 005 Programar/Atender turno, 006 Inicio y reportes.
+   - Hallado en la auditoría, fuera de lo visual: Especialidades se borra con `DELETE` (contra el principio 9); el ID de paciente se carga a mano.
 4. `/sdd` API REST sobre los gestores con autenticación y roles (ADR por dependencias).
 5. `/sdd` consultas en lenguaje natural con la API de Claude: sin SQL generado, operaciones cerradas, sin datos personales al modelo, defensa contra prompt injection con tests.
 6. (opcional) `/sdd` rendimiento MySQL: índices medidos con EXPLAIN, evaluar pool de conexiones.
