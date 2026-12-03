@@ -1,0 +1,14 @@
+# Glosario
+
+Términos técnicos que aparecen en la documentación o en el código, con el lugar exacto donde se aplican. Si un término no está acá, no va en el README ni en las specs.
+
+| Término | Qué es, en simple | Dónde está en este proyecto |
+| --- | --- | --- |
+| ECB (Entity-Control-Boundary) | Separar el código en tres grupos: lo que el sistema sabe (Entity), los casos de uso (Control) y lo que habla con el exterior (Boundary). | Carpetas `entities/`, `control/`, `boundary/` + `frontend/` |
+| Patrón State | En lugar de un `if estado == ...` por todos lados, cada estado es una clase que sabe a qué estados puede pasar. | `entities/states/`, usado por `entities/turno.py` |
+| DAO (Data Access Object) | Clase que junta todo el SQL de una tabla, para que el resto del código no escriba SQL. | `boundary/persistence/*_dao.py` |
+| Singleton | Una clase de la que existe una sola instancia en toda la app. | `boundary/persistence/database.py` (`Database`) |
+| Inyección de dependencias | Un objeto recibe lo que necesita (por ejemplo, sus DAOs) desde afuera, por el constructor, en vez de crearlo él. | Constructores de `control/gestor_*.py` |
+| Mock | Objeto falso que reemplaza a uno real en un test y registra cómo se lo llamó. | `tests/test_gestor_*.py` (`MagicMock`) |
+| Excepción de dominio | Error con nombre propio para un problema de negocio, en vez de devolver `False`. | `entities/exceptions.py` |
+| Context manager | Objeto que se usa con `with` y se encarga de abrir y cerrar algo solo. | `Database.__enter__`/`__exit__` en `database.py` |

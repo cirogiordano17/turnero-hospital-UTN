@@ -154,3 +154,8 @@ reports/out/
 
 # Scripts de desarrollo/utilidades
 take_screenshots.py
+
+# Claude Code (configuración local)
+.claude/settings.local.json
+.claude/projects/
+*.jsonl
