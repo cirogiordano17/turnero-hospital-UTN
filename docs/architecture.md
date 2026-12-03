@@ -19,7 +19,7 @@ frontend/                 Tkinter.
   views/  dialogs/  widgets/  styles/
 reports/                  Reportes y gráficos (matplotlib); los usa frontend/views/reportes_view.py.
 data/
-  sql/create.sql, inserts.sql, migrations/
+  sql/create.sql          Esquema completo; sql/inserts.sql datos ficticios; sql/migrations/ cambios para bases existentes.
   generar_turnos.py       Genera turnos libres de ejemplo a partir de las agendas.
   database.py             Conexión vieja (ver deuda técnica).
 tests/                    pytest; los Gestor* se prueban con DAOs falsos (MagicMock).
@@ -34,6 +34,7 @@ tests/                    pytest; los Gestor* se prueban con DAOs falsos (MagicM
 2. **El frontend saltea `control/` en 7 archivos:** importan `data/database.py` (la conexión vieja) y hacen SQL directo: `frontend/controllers/especialidades_controller.py`, `frontend/dialogs/agregar_receta_dialog.py`, `atender_turno_dialog.py`, `crear_medico_dialog.py`, `programar_turno_dialog.py`, `frontend/views/medicos_view.py`, `reportes_view.py`. También `data/generar_turnos.py`.
 3. **Inasistencia automática por SQL:** `TurnoDAO.marcar_inasistencias_vencidas` hace un `UPDATE` directo; no pasa por los estados de `Turno` ni registra el cambio en `cambio_estado`.
 4. **Borrados en cascada:** en `create.sql`, borrar un paciente o un médico borra sus turnos, historiales y recetas (`ON DELETE CASCADE`).
-5. **README desactualizado:** menciona `requirements.txt` (no existe), una carpeta raíz `turnero-hospital-UTN/` y una tabla de principios de diseño.
-6. **Archivos sueltos en la raíz:** `turnos_pacientes.json` y `.csv` (salidas de exportación de `reports/exports.py`; ningún archivo del código los nombra), `take_screenshots.py` y `__init__.py`.
+5. **README desactualizado:** menciona `requirements.txt` (no existe), una carpeta raíz `turnero-hospital-UTN/` y una tabla de principios de diseño. (La sección de instalación de la base ya está al día.)
+6. **Archivos sueltos en la raíz:** `turnos_pacientes.json` y `.csv` (salidas de exportación de `reports/exports.py`; ningún archivo del código los nombra) y `__init__.py`.
+8. **Conexión vieja con valores fijos:** `data/database.py` (usado por 7 pantallas y `data/generar_turnos.py`) tiene host, puerto y contraseña escritos en el código, no lee `.env`. Esas pantallas pueden conectarse a otra base que el resto de la app.
 7. Sin `requirements.txt`: las versiones de las dependencias no están fijadas.

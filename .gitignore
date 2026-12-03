@@ -139,18 +139,11 @@ Thumbs.db
 
 # Project specific
 *.db
-*.sql
 config.ini
 secrets.py
 
-# Ignorar archivos SQL EXCEPTO los de creación
-*.sql
-!data/hospital_db_tpdao_create.sql
-!data/hospital_db_tpdao_inserts.sql
-
 # Archivos de reportes generados
 reports/out/
-!ampliacion_bd_contactos.sql
 
 # Scripts de desarrollo/utilidades
 take_screenshots.py

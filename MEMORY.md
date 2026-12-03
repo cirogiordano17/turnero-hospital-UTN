@@ -3,7 +3,8 @@
 ## Estado actual
 - 2026-12-03: adoptado el flujo con specs (`AGENTS.md`, `manifest.md`, constitución, dominio, arquitectura, glosario, ADR-001, agentes, comandos y skills). Detalle en `docs/historial/2026-12-03-adopcion-harness.md`.
 - Tests: 54/54 en verde (`python -m pytest tests/ -q`).
-- `data/sql/create.sql` e `inserts.sql` existen pero el `.gitignore` los ignora (`*.sql`): un clon nuevo no puede crear la base.
+- 2026-12-03 `/feature` script de la base hecho y commiteado: `create.sql` e `inserts.sql` ahora en git, esquema completo (incluye `contactos_paciente`), datos ficticios con contactos `@example.com`, `SET NAMES utf8mb4`, `compose.yaml` (`turnero-mysql`, crea la base sola) y `tests/test_esquema.py`. Verificado desde cero en el puerto 3307: 15 tablas, 3 vistas, acentos bien, la app abre. Tests 56/56. Detalle en `docs/historial/2026-12-03-script-base.md`.
+- El contenedor viejo `hospital_db` del usuario sigue con sus datos; pasar a `turnero-mysql` es opcional (mismo puerto: uno a la vez).
 
 ## Decisiones
 - `AGENTS.md` es la fuente de reglas; `CLAUDE.md` solo lo importa.
@@ -15,7 +16,7 @@
   - Datos de ejemplo: se reemplazan laboratorios reales y emails que no sean ficticios.
 
 ## Próximos pasos (backlog, en orden)
-1. `/feature` script de la base: dejar de ignorar `*.sql`, comparar `create.sql` con la base local (incluida la migración de contactos), datos ficticios.
+1. ~~Script de la base~~ hecho y commiteado.
 2. `/feature` sacar el código viejo (`models/`, `gestores/`, `main.py`): verificar que nada lo use y dejar un solo punto de entrada.
 3. `/sdd` rediseño del frontend con CustomTkinter (sanatorio moderno). Agente `ux-ui` para la auditoría.
 4. `/sdd` API REST sobre los gestores con autenticación y roles (ADR por dependencias).
@@ -28,3 +29,5 @@
 - Importar desde `models/` o `gestores/` (código viejo) en lugar de `entities/` y `control/`.
 - Escribir SQL fuera de `boundary/persistence/`.
 - Escribir rutas locales o datos personales en archivos versionados.
+- Correr un `.sql` sin `SET NAMES utf8mb4`: los acentos quedan como "GonzÃ¡lez".
+- `data/database.py` ignora `.env` (puerto y contraseña fijos): las pantallas que lo usan van a otra base si cambia `DB_PORT`.

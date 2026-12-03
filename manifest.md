@@ -24,14 +24,15 @@ Las versiones exactas de las librerías no están fijadas: no hay `requirements.
 ## Comandos
 | Acción | Comando |
 | --- | --- |
-| Levantar MySQL | `docker start hospital_db` |
-| Crear esquema | `docker exec -i hospital_db mysql -uroot -p<pass> hospital_db < data/sql/create.sql` |
-| Datos de ejemplo | `... < data/sql/inserts.sql` y `python data/generar_turnos.py` |
+| Levantar MySQL con la base cargada | `docker compose up -d` (contenedor `turnero-mysql`) |
+| Borrar la base y empezar de cero | `docker compose down -v` |
+| Turnos libres a futuro | `python data/generar_turnos.py` |
 | Correr la app | `$env:PYTHONIOENCODING = "utf-8"; python -m frontend.app` |
 | Tests | `python -m pytest tests/ -q` |
 
 ## Puertos y datos
-- MySQL: `127.0.0.1:3306`, base `hospital_db`, contenedor `hospital_db` (con `--lower_case_table_names=1`).
+- MySQL: `127.0.0.1:${DB_PORT}` (3306 por defecto), base `hospital_db`, contenedor `turnero-mysql` de `compose.yaml` (con `--lower_case_table_names=1`). Volumen `turnero_mysql_data`.
+- Si ya existe otro MySQL en 3306, cambiar `DB_PORT` en `.env` o correr uno a la vez.
 - Variables de entorno: `.env` (ver `.env.example`).
 
 ## Puertas de calidad

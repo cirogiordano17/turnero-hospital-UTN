@@ -1,0 +1,24 @@
+# Base de datos MySQL del turnero.
+# Uso: copiar .env.example a .env, completar DB_PASSWORD y correr `docker compose up -d`.
+# La primera vez (volumen vacío) MySQL ejecuta create.sql e inserts.sql, en ese orden.
+# Para volver a empezar de cero: `docker compose down -v` (borra los datos).
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: turnero-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Copiá .env.example a .env y completá DB_PASSWORD}
+      MYSQL_DATABASE: hospital_db  # create.sql usa este nombre fijo
+    command:
+      - --lower_case_table_names=1
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - turnero_mysql_data:/var/lib/mysql
+      - ./data/sql/create.sql:/docker-entrypoint-initdb.d/01_create.sql:ro
+      - ./data/sql/inserts.sql:/docker-entrypoint-initdb.d/02_inserts.sql:ro
+
+volumes:
+  turnero_mysql_data:

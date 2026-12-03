@@ -24,7 +24,9 @@ Aplicación de escritorio para gestionar los turnos de una clínica: médicos, p
 - Un turno cambia de estado solo a través de los métodos de `Turno`; una transición inválida lanza `EstadoInvalidoError`.
 
 ## Datos
-- Esquema en `data/sql/create.sql`; datos de ejemplo en `data/sql/inserts.sql` y `data/generar_turnos.py`. Cambios de esquema como archivo nuevo en `data/sql/migrations/`.
+- `data/sql/create.sql` es siempre el esquema completo y actual; `data/sql/inserts.sql`, los datos de ejemplo (ficticios, emails `@example.com`). Un cambio de esquema actualiza `create.sql` y, además, agrega `data/sql/migrations/NNN_descripcion.sql` con el `ALTER` para bases que ya existen.
+- Los scripts SQL empiezan con `SET NAMES utf8mb4;` (sin eso los acentos se guardan mal).
+- `tests/test_esquema.py` falla si un DAO usa una tabla que `create.sql` no crea.
 - Credenciales solo en `.env` (ignorado por git); `.env.example` lleva valores de ejemplo.
 
 ## Documentación

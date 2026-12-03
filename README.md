@@ -95,8 +95,10 @@ turnero-hospital-UTN/
 │   └── test_gestor_paciente.py
 │
 ├── data/sql/
-│   ├── create.sql              ←     DDL — estructura de la base de datos
-│   └── inserts.sql             ←     Datos de ejemplo
+│   ├── create.sql              ←     Esquema completo de la base de datos
+│   ├── inserts.sql             ←     Datos de ejemplo ficticios
+│   └── migrations/             ←     Cambios para bases ya existentes
+├── compose.yaml                ←     MySQL con la base cargada (docker compose up -d)
 │
 ├── .env.example                ←     Variables de entorno (copiar a .env)
 └── requirements.txt
@@ -154,33 +156,34 @@ EMAIL_PASSWORD=tu_app_password
 
 > Para Gmail con 2FA: usá una [App Password](https://myaccount.google.com/apppasswords), no la contraseña de la cuenta.
 
-### 3. Levantar MySQL con Docker
+### 3. Levantar MySQL con la base ya cargada
 
 ```bash
-docker run -d \
-  --name hospital_db \
-  -e MYSQL_ROOT_PASSWORD=tu_password \
-  -e MYSQL_DATABASE=hospital_db \
-  -p 3306:3306 \
-  mysql:8 \
-  --lower_case_table_names=1 \
-  --character-set-server=utf8mb4 \
-  --collation-server=utf8mb4_unicode_ci
+docker compose up -d
 ```
 
-Si ya tenés el contenedor:
+La primera vez, MySQL crea el contenedor `turnero-mysql` y ejecuta `data/sql/create.sql` (esquema) y `data/sql/inserts.sql` (datos de ejemplo ficticios). Usa `DB_PASSWORD` y `DB_PORT` del `.env`.
+
+Para borrar todo y volver a empezar: `docker compose down -v`.
+
+<details>
+<summary>Sin Docker Compose (MySQL propio)</summary>
 
 ```bash
-docker start hospital_db
+mysql -uroot -p < data/sql/create.sql   # borra y recrea la base hospital_db
+mysql -uroot -p < data/sql/inserts.sql
 ```
 
-### 4. Crear la base de datos
+MySQL tiene que correr con `lower_case_table_names=1` (los DAOs escriben los nombres de tabla con mayúscula inicial).
+</details>
+
+### 4. Generar turnos libres a futuro (opcional)
 
 ```bash
-docker exec -i hospital_db mysql -uroot -ptu_password hospital_db < data/sql/create.sql
-docker exec -i hospital_db mysql -uroot -ptu_password hospital_db < data/sql/inserts.sql
 python data/generar_turnos.py
 ```
+
+Los datos de ejemplo traen turnos de 2025; este script crea turnos libres para los próximos 30 días a partir de las agendas.
 
 ### 5. Correr la aplicación
 
