@@ -5,6 +5,8 @@
 - 2026-12-03 `/feature` script de la base hecho y commiteado: `create.sql` e `inserts.sql` ahora en git, esquema completo (incluye `contactos_paciente`), datos ficticios con contactos `@example.com`, `SET NAMES utf8mb4`, `compose.yaml` (`turnero-mysql`, crea la base sola) y `tests/test_esquema.py`. Verificado desde cero en el puerto 3307: 15 tablas, 3 vistas, acentos bien, la app abre. Tests 56/56. Detalle en `docs/historial/2026-12-03-script-base.md`.
 - 2026-12-03 `/feature` código viejo: borrados `models/`, `gestores/` y `main.py` (38 archivos; último commit que los tiene: `789e704`). Antes se comprobó que los 67 módulos vivos importan con esos paquetes bloqueados. Nuevo `tests/test_imports.py` (un test por módulo). Tests 128/128, la app abre. Detalle en `docs/historial/2026-12-03-codigo-viejo.md`.
 - 2026-12-03 `/feature` limpieza chica: borrados `turnos_pacientes.*` y `__init__.py` de la raíz; `config_db()` en `boundary/persistence/database.py` es la única fuente de conexión y `data/database.py` la usa (antes: 127.0.0.1:3306 y 1234 fijos, más el texto de conexión en 13 llamadas de 6 pantallas y en `generar_turnos.py`). Tests 132/132 (`pytest` y `python -m pytest`); verificado con `DB_PORT=3307`. Detalle en `docs/historial/2026-12-03-limpieza-chica.md`.
+- 2026-12-03 spec 001 T1 hecha (prueba en carpeta temporal fuera del repo, Python 3.13.7, Tk 8.6.15): pip resolvió ttkbootstrap 2.2.7 y Pillow 13.0.0 (pide `pillow>=10,<14`; la 12.2.0 ya instalada cumple). Funciona: tema "clinica_serena" con la paleta, Treeview con fila seleccionada (#D7ECEE) y bajo el mouse (#EEF3F5, con tag + `<Motion>`), `DateEntry(date_format="%Y-%m-%d").get_date()` (devuelve `datetime`, no `date`), botón principal a #0B3B4F en `hover`/`pressed`, color de foco fijable y segunda ventana raíz. Verificado con valores leídos, píxeles de una captura y la captura misma.
+- Hallazgos de T1 para T4/T9 anotados en `tasks.md` (estados `hover` y no `active`, foco blanco en botones rellenos, destructivo con hover fuera de la paleta si no se mapea, `.date()` en el filtro de fechas).
 - El contenedor viejo `hospital_db` del usuario sigue con sus datos; pasar a `turnero-mysql` es opcional (mismo puerto: uno a la vez).
 
 ## Decisiones
@@ -21,7 +23,7 @@
 1. ~~Script de la base~~ hecho y commiteado.
 2. ~~Código viejo~~ hecho.
    - ~~Limpieza chica~~ hecha. Queda: `reports/` sin uso (deuda 9); que la app falle con mensaje claro si falta `.env` (anotado para la API; hoy usa `1234` por decisión del usuario).
-3. `/sdd` rediseño del frontend en 6 specs: 001 base visual (spec y plan aprobados 2026-12-03; 10 tareas, próxima: T1 prueba técnica de ttkbootstrap), 002 tablas y acciones, 003 diálogos y feedback, 004 SQL de pantallas a `control/` (deuda 2), 005 Programar/Atender turno, 006 Inicio y reportes.
+3. `/sdd` rediseño del frontend en 6 specs: 001 base visual (spec y plan aprobados 2026-12-03; 10 tareas; T1 hecha, próxima: T2 ADR-002 con ttkbootstrap 2.2.7), 002 tablas y acciones, 003 diálogos y feedback, 004 SQL de pantallas a `control/` (deuda 2), 005 Programar/Atender turno, 006 Inicio y reportes.
    - Hallado en la auditoría, fuera de lo visual: Especialidades se borra con `DELETE` (contra el principio 9); el ID de paciente se carga a mano.
 4. `/sdd` API REST sobre los gestores con autenticación y roles (ADR por dependencias).
 5. `/sdd` consultas en lenguaje natural con la API de Claude: sin SQL generado, operaciones cerradas, sin datos personales al modelo, defensa contra prompt injection con tests.

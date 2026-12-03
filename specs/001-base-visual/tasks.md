@@ -1,7 +1,7 @@
 # Tareas 001 — Base visual
 Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea por sesión. Al cerrar cada una: tests en verde, tarea marcada y 2-3 líneas en `MEMORY.md`.
 
-- [ ] **T1. Prueba técnica de ttkbootstrap (puede frenar el plan).** RF-10, RF-13, RF-14, RF-15
+- [x] **T1. Prueba técnica de ttkbootstrap (puede frenar el plan).** RF-10, RF-13, RF-14, RF-15
   - Fuera del repo, en una carpeta temporal con un entorno virtual aparte y Python 3.13, instalar ttkbootstrap y anotar qué versiones resuelve pip para ttkbootstrap y Pillow.
   - Abrir una ventana mínima con estos elementos:
     - el tema "clinica_serena" registrado con los colores de la paleta;
@@ -14,6 +14,16 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
     - si el color de foco y los estados `active`/`pressed` de los botones se pueden fijar con colores de la paleta (decisión 1 de "Dudas resueltas" del plan);
     - si se puede crear una segunda ventana raíz después de destruir la primera (para los tests).
   - Hecho cuando: en `MEMORY.md` figuran la versión exacta de ttkbootstrap y de Pillow, y el resultado de cada comprobación ("funciona" o "no funciona y por qué"). Si algo esencial falla (el tema, la Treeview o el DateEntry), la tarea PARA y se vuelve al usuario con la alternativa sv-ttk + `ttk.Style` propio, sin probar otra biblioteca.
+  - Resultado (2026-12-03): todo funciona con ttkbootstrap 2.2.7 (pide `pillow>=10,<14`; en el entorno aparte resolvió Pillow 13.0.0, la 12.2.0 ya instalada también cumple), Python 3.13.7 y Tk 8.6.15.
+  - Decisión: seguir con ttkbootstrap 2.2.7, registrando el tema con `ThemeDefinition("clinica_serena", colores, mode="light")` y `Style().register_theme(...)`, con los 16 colores tal cual. Descartada: la alternativa sv-ttk + `ttk.Style` propio, porque no hizo falta (el tema, la Treeview y el DateEntry funcionan).
+  - Diferencias con lo que asume el plan (para T4 y T9):
+    - Los botones usan los estados `hover` y `pressed` (no `active`). `style.map` reemplaza la lista entera, así que hay que repetir `disabled`. Se fijó `#0B3B4F` en `background`, `darkcolor`, `lightcolor` y `bordercolor`.
+    - El destructivo, sin tocar, pasa a `#c9271a` al pasar el mouse (fuera de la paleta). Para que "quede igual" hay que mapearlo a `#B42318` como el principal.
+    - El botón base (`TButton`) sale gris neutro. El principal necesita `bootstyle="primary"` (estilo `primary.TButton`).
+    - En los botones rellenos, ttkbootstrap dibuja el foco en blanco sobre el relleno. Con `principal` el foco del botón principal no se vería. En campos y tablas, `principal` sí se ve.
+    - La Treeview no tiene estado de fila bajo el mouse: hace falta una etiqueta (`tag_configure`) y un `bind("<Motion>")` en cada tabla, no solo el estilo.
+    - `DateEntry` recibe `date_format` (`dateformat` está en desuso). `get_date()` devuelve `datetime`, no `date`: en T9 hay que pasar `.date()` al callback para que siga llegando un `date` (RF-20).
+    - Con dos ventanas raíz seguidas, la segunda tiene un `Style` nuevo (no es el mismo objeto). Registrando el tema si no figura en `theme_names()`, funciona: tema, fila seleccionada y `get_date()` correctos.
 
 - [ ] **T2. ADR-002 de ttkbootstrap.** RF-10, RF-14
   - Escribir `docs/decisions/002-ttkbootstrap.md` con contexto, decisión (versión exacta de T1), alternativas descartadas (CustomTkinter: no tiene tabla y obliga a reescribir casi todos los widgets; seguir con sv-ttk: paleta atada a su azul) y consecuencias (salen sv-ttk y tkcalendar; sin `requirements.txt` por ahora, deuda 7).
