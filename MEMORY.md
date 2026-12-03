@@ -11,6 +11,7 @@
 - 2026-12-03 spec 001 T3 hecha: `frontend/styles/paleta.py` (paleta, pares de texto y de foco, colores provisorios de horario, fuentes y `contraste()` WCAG 2.1, sin Tkinter) y `tests/test_paleta.py`. Tests 153/153. Sin commitear.
 - 2026-12-03 spec 001 T4 hecha: ttkbootstrap 2.2.7 instalado; `theme.py` con el tema "clinica_serena" (sin sv-ttk), estados de botones y `activar_fila_bajo_mouse`; `main_window.py` con la ventana de ttkbootstrap (`high_dpi=False` para no cortar columnas con escala 150 %). Tests 156/156. Sin commitear. Ojo: `take_screenshots.py` (ignorado por git) todavía llama a `setup_theme`, que ya no existe.
 - 2026-12-03 spec 001 T5 hecha: barra lateral, encabezado (sección y fecha dd/mm/aaaa) y atajos Alt+1 a Alt+5 con `MarcoPrincipal` en `main_window.py` (vistas construidas al abrir y alternadas con `tkraise`). Tests 163/163, ninguno salteado. Verificado en la app real con teclas reales: atajos, filtro de Turnos conservado y campo sin texto extra. Sin commitear.
+- 2026-12-03 spec 001 T6 hecha: ventana maximizada con mínimo 1100×640 (`tamano_minimo`), tabla de Turnos dentro de su recuadro (10 filas) y Reportes sin título propio. Tests 164/164. RF-19 medido con ventana de 96 ppp de 697 de alto: Turnos y Reportes entran; Médicos se pasa 16 px (para T7/T10). Sin turnos futuros Programados en la base para probar Acciones con uno real. Sin commitear.
 - El contenedor viejo `hospital_db` del usuario sigue con sus datos; pasar a `turnero-mysql` es opcional (mismo puerto: uno a la vez).
 
 ## Decisiones
@@ -27,7 +28,7 @@
 1. ~~Script de la base~~ hecho y commiteado.
 2. ~~Código viejo~~ hecho.
    - ~~Limpieza chica~~ hecha. Queda: `reports/` sin uso (deuda 9); que la app falle con mensaje claro si falta `.env` (anotado para la API; hoy usa `1234` por decisión del usuario).
-3. `/sdd` rediseño del frontend en 6 specs: 001 base visual (spec y plan aprobados 2026-12-03; 10 tareas; T1 a T5 hechas, próxima: T6 ventana maximizada, tamaño mínimo, tabla de Turnos y título de Reportes), 002 tablas y acciones, 003 diálogos y feedback, 004 SQL de pantallas a `control/` (deuda 2), 005 Programar/Atender turno, 006 Inicio y reportes.
+3. `/sdd` rediseño del frontend en 6 specs: 001 base visual (spec y plan aprobados 2026-12-03; 10 tareas; T1 a T6 hechas, próxima: T7 test de fijados + pantallas, scroll y diálogos de ABM), 002 tablas y acciones, 003 diálogos y feedback, 004 SQL de pantallas a `control/` (deuda 2), 005 Programar/Atender turno, 006 Inicio y reportes.
    - Hallado en la auditoría, fuera de lo visual: Especialidades se borra con `DELETE` (contra el principio 9); el ID de paciente se carga a mano.
 4. `/sdd` API REST sobre los gestores con autenticación y roles (ADR por dependencias).
 5. `/sdd` consultas en lenguaje natural con la API de Claude: sin SQL generado, operaciones cerradas, sin datos personales al modelo, defensa contra prompt injection con tests.

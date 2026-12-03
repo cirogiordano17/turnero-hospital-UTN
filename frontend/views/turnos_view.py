@@ -62,13 +62,16 @@ class TurnosView(ttk.Frame):
                 command=self._refresh
             ).pack(side="left", padx=8)
         
-        # Tabla de turnos
+        # Tabla de turnos, dentro de su recuadro y con la barra de
+        # desplazamiento al lado (RF-16).
         tabla_frame = ttk.LabelFrame(self, text="Turnos")
         tabla_frame.pack(fill="both", expand=True)
         
         # Definir columnas INCLUYENDO especialidad
         columns = ("ID", "Paciente", "Médico", "Consult.", "Especialidad", "Fecha", "Horario", "Estado", "Acciones")
-        self.tree = ttk.Treeview(self, columns=columns, show="headings", height=15)
+        # height es la cantidad de filas que pide al abrir; con 10 la sección
+        # entra completa en 1366×768 (RF-19). Si sobra lugar, la tabla crece.
+        self.tree = ttk.Treeview(tabla_frame, columns=columns, show="headings", height=10)
         
         # Configurar encabezados
         self.tree.heading("ID", text="ID")

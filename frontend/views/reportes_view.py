@@ -18,20 +18,11 @@ class ReportesView(ttk.Frame):
         self._build_ui()
 
     def _build_ui(self):
-        # Título
-        title_frame = ttk.Frame(self)
-        title_frame.pack(pady=20)
-
-        title_label = ttk.Label(
-            title_frame,
-            text="Reportes",
-            font=("Arial", 18, "bold")
-        )
-        title_label.pack()
-
-        # Frame contenedor para los botones
+        # Sin título propio: el nombre de la sección ya está en el encabezado
+        # de la ventana (RF-8). Márgenes más chicos para que los cuatro
+        # botones entren completos en 1366×768 (RF-19).
         buttons_container = ttk.Frame(self)
-        buttons_container.pack(pady=30, padx=50, fill="both", expand=True)
+        buttons_container.pack(pady=12, padx=24, fill="both", expand=True)
 
         # Botón 1: Listado de turnos por médico en un período
         btn1 = ttk.Button(
@@ -39,7 +30,7 @@ class ReportesView(ttk.Frame):
             text="Listado de turnos por médico en un período",
             command=self._listado_turnos_medico_periodo
         )
-        btn1.pack(pady=15, padx=30, fill="x", ipady=10)
+        btn1.pack(pady=8, padx=12, fill="x", ipady=10)
 
         # Botón 2: Cantidad de turnos por especialidad
         btn2 = ttk.Button(
@@ -47,7 +38,7 @@ class ReportesView(ttk.Frame):
             text="Cantidad de turnos por especialidad",
             command=self._cantidad_turnos_especialidad
         )
-        btn2.pack(pady=15, padx=30, fill="x", ipady=10)
+        btn2.pack(pady=8, padx=12, fill="x", ipady=10)
 
         # Botón 3: Pacientes atendidos en un rango de fechas
         btn3 = ttk.Button(
@@ -55,7 +46,7 @@ class ReportesView(ttk.Frame):
             text="Pacientes atendidos en un rango de fechas",
             command=self._pacientes_atendidos_rango
         )
-        btn3.pack(pady=15, padx=30, fill="x", ipady=10)
+        btn3.pack(pady=8, padx=12, fill="x", ipady=10)
 
         # Botón 4: Gráfico estadístico: asistencia vs. inasistencias de pacientes
         btn4 = ttk.Button(
@@ -63,7 +54,7 @@ class ReportesView(ttk.Frame):
             text="Gráfico estadístico: asistencia vs. inasistencias de pacientes",
             command=self._grafico_asistencia
         )
-        btn4.pack(pady=15, padx=30, fill="x", ipady=10)
+        btn4.pack(pady=8, padx=12, fill="x", ipady=10)
 
     def _listado_turnos_medico_periodo(self):
         """Genera un reporte de listado de turnos por médico en un período"""

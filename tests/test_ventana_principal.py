@@ -11,7 +11,7 @@ from tkinter import ttk
 
 import pytest
 
-from frontend.main_window import MarcoPrincipal, texto_fecha
+from frontend.main_window import MarcoPrincipal, tamano_minimo, texto_fecha
 from frontend.styles.paleta import PALETA
 from frontend.styles.theme import (
     ETIQUETA_BAJO_MOUSE,
@@ -150,6 +150,15 @@ def test_texto_fecha():
     """RF-7: la fecha del encabezado va en formato dd/mm/aaaa."""
     assert texto_fecha(date(2026, 12, 3)) == "03/12/2026"
     assert texto_fecha(date(2027, 1, 31)) == "31/01/2027"
+
+
+def test_tamano_minimo():
+    """RF-18: el mínimo es 1100×640, o el tamaño de la pantalla si es más chica."""
+    assert tamano_minimo(1366, 768) == (1100, 640)
+    assert tamano_minimo(1920, 1080) == (1100, 640)
+    assert tamano_minimo(1024, 600) == (1024, 600)
+    assert tamano_minimo(1024, 768) == (1024, 640)
+    assert tamano_minimo(1280, 600) == (1100, 600)
 
 
 def test_orden_y_seccion_inicial(marco):

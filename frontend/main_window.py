@@ -34,6 +34,19 @@ def texto_fecha(dia: date) -> str:
     return dia.strftime("%d/%m/%Y")
 
 
+# Tamaño mínimo de la ventana cuando no está maximizada (RF-18).
+ANCHO_MINIMO = 1100
+ALTO_MINIMO = 640
+
+
+def tamano_minimo(ancho_pantalla: int, alto_pantalla: int) -> tuple[int, int]:
+    """
+    Tamaño mínimo de la ventana restaurada: 1100×640, salvo que la pantalla
+    sea más chica; en ese caso, el tamaño de la pantalla (RF-18).
+    """
+    return min(ANCHO_MINIMO, ancho_pantalla), min(ALTO_MINIMO, alto_pantalla)
+
+
 class MarcoPrincipal(ttk.Frame):
     """
     Contenido de la ventana principal: barra lateral a la izquierda con un
@@ -157,9 +170,18 @@ def run_app() -> None:
     # textos crecen pero los anchos fijos en píxeles (columnas, tamaño de la
     # ventana) no, y las columnas de las tablas quedan cortadas.
     root = tb.Window(title="Turnero Médico – Hospital DAO", high_dpi=False)
-    root.geometry("1100x650")
 
     aplicar_tema(root)
+
+    # Abre maximizada (RF-17). Si el usuario la restaura, no se puede achicar
+    # por debajo del mínimo (RF-18). El tamaño de pantalla que da Tk está en
+    # las mismas unidades que el mínimo, así que la comparación es directa.
+    # Al restaurarla queda en ese mínimo; si no, Tk usa el tamaño que pide
+    # el contenido y la ventana puede quedar debajo de la barra de tareas.
+    ancho, alto = tamano_minimo(root.winfo_screenwidth(), root.winfo_screenheight())
+    root.minsize(ancho, alto)
+    root.geometry(f"{ancho}x{alto}")
+    root.state("zoomed")
 
     scheduler = _build_scheduler(intervalo_minutos=5)
     scheduler.iniciar()

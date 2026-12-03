@@ -75,7 +75,7 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
     - El campo de texto de ttk ya ignora Alt+tecla; el "break" del atajo queda como respaldo.
     - Sigue para T6: la ventana abre en 1100×650 (con la escala 150 % del equipo se pasa por debajo de la barra de tareas), la tabla de Turnos fuera de su recuadro y el título "Reportes" repetido dentro de la sección.
 
-- [ ] **T6. Ventana maximizada, tamaño mínimo, tabla de Turnos y título de Reportes.** RF-8, RF-16, RF-17, RF-18, RF-19
+- [x] **T6. Ventana maximizada, tamaño mínimo, tabla de Turnos y título de Reportes.** RF-8, RF-16, RF-17, RF-18, RF-19
   - `tamano_minimo` y `run_app` (maximizada y mínimo).
   - En `turnos_view.py`, la tabla pasa a colgar de su recuadro y se achica la altura que pide.
   - En `reportes_view.py`, se saca el título y se achican los márgenes.
@@ -84,6 +84,14 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
     - restaurada, no baja de 1100×640;
     - la tabla de Turnos está dentro de su recuadro;
     - a 1366×768 con escala 100 %, Turnos y Reportes se ven completas, sin barras de desplazamiento salvo en tablas.
+  - Resultado (2026-12-03): `test_tamano_minimo` (primero en rojo: `ImportError`); `tamano_minimo` y `run_app` en `main_window.py`; en `turnos_view.py` la tabla cuelga del recuadro "Turnos" y pide 10 filas (antes 15); en `reportes_view.py` sale el título y los márgenes bajan (contenedor 30/50 → 12/24, botones 15/30 → 8/12). Tests 164/164. En la app real contra `hospital_db`: abre maximizada (`IsZoomed`) con el título de siempre; restaurada queda en 1100×640 y, arrastrando los bordes con el mouse, crece pero no baja de 1100×640; la tabla está dentro de su recuadro con la columna Acciones visible; Reportes sin título propio. Sin tracebacks.
+    - RF-19, cómo se midió: la app no se declara preparada para escalas altas (`high_dpi=False`), así que Windows le da píxeles de 96 ppp (los de una pantalla al 100 %) y los agranda. Con un guion aparte, ventana de 697 de alto (768 − 48 de barra de tareas − 23 de barra de título, medida en una ventana maximizada del equipo) y el ancho que deja la pantalla del equipo (1284, menos que 1366): barra lateral 166, encabezado 70, quedan 1118×627 para la sección. Turnos pide 1028×534 y Reportes 434×308: entran. Pacientes 938×607 y Especialidades 788×607 entran; Médicos pide 643 de alto y no entra (16 de más): queda para T7/T10. No se probó en una pantalla real de 1366×768 al 100 %: la revisión con capturas sigue en T10.
+    - Clic en Acciones: en la base no hay turnos futuros Programados, así que no se probó con uno real. En la app, un clic real en Acciones de un turno en Inasistencia solo selecciona la fila, como antes. Con un turno inventado solo en la tabla (las tres acciones reemplazadas por funciones que anotan la llamada), cada tercio de la celda dispara Atender, Cancelar y No asistió, igual que con el código anterior, tanto maximizada como en 1100×640.
+  - Decisión: la tabla pasa a colgar del recuadro sin tocar columnas ni la detección del clic: esa detección usa la posición del clic dentro de la tabla, que no cambia al moverla de contenedor. Descartada: detectar la columna con `identify_column`, porque cambia la lógica de clics y la spec pide mantenerla (RF-20).
+  - Fuera del plan:
+    - `run_app` también fija `geometry` en el tamaño mínimo antes de maximizar: sin eso, al restaurar, Tk usaba el tamaño que pide el contenido (1210×740 en el equipo) y la ventana quedaba debajo de la barra de tareas.
+    - El mínimo se compara con el tamaño de pantalla que da Tk, en las unidades de la app (con la escala 150 % del equipo, 1280×720); en el equipo el mínimo se ve de 1650×960 píxeles reales.
+    - Ya pasaba antes de T6: en 1100×640 la tabla de Turnos mide 908 de ancho y las columnas suman 990, así que el último tercio de Acciones ("No asistió") queda fuera de la vista hasta agrandar la ventana. Para la spec 002 (tablas y acciones).
 
 - [ ] **T7. Test de fijados + pantallas, scroll y diálogos de ABM.** RF-10, RF-11, RF-14
   - Crear `tests/test_fijados.py` con la lista `PENDIENTES` (`xfail(strict=True)`) de todos los archivos que hoy fallan.
