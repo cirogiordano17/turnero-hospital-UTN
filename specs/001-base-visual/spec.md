@@ -59,11 +59,11 @@ El color destructivo es solo para acciones que destruyen o cancelan datos (por e
 | #B8C7D1 | #0B3B4F (barra lateral) | ≈ 6,9:1 |
 | #FFFFFF | #0F6E78 (sección activa, botón principal) | ≈ 6,0:1 |
 | #FFFFFF | #B42318 (destructivo) | ≈ 6,6:1 |
-| #1F2933 | #FFFFFF (superficie, encabezado, campos) | ≈ 14,7:1 |
+| #1F2933 | #FFFFFF (superficie, encabezado, campos) | ≈ 14,8:1 |
 | #1F2933 | #F5F7F8 (fondo) | ≈ 13,7:1 |
 | #1F2933 | #D7ECEE (fila seleccionada) | ≈ 12,0:1 |
 | #1F2933 | #EEF3F5 (fila bajo el mouse) | ≈ 13,2:1 |
-| #52606D | #FFFFFF | ≈ 6,4:1 |
+| #52606D | #FFFFFF | ≈ 6,5:1 |
 | #52606D | #F5F7F8 | ≈ 6,0:1 |
 | #66717E | #FFFFFF | ≈ 5,0:1 |
 | #66717E | #F5F7F8 | ≈ 4,6:1 |
@@ -171,3 +171,4 @@ Ninguna.
   - Se sumó la tabla "Pares del indicador de foco" y se amplió la comprobación manual.
   - Motivo: en la prueba técnica (T1), un indicador #0F6E78 sobre el botón principal #0F6E78 no se ve.
   - Agregado del planificador, para que la regla general de 3:1 se cumpla: los botones de la barra lateral también son rellenos y llevan el indicador blanco. Con #0F6E78 sobre #0B3B4F el contraste sería de cerca de 2:1. Se sumó el par #FFFFFF sobre #0B3B4F.
+- 2026-12-03 — Tabla de pares de texto y fondo: dos valores estaban truncados en lugar de redondeados (#1F2933/#FFFFFF da 14,76 → 14,8; #52606D/#FFFFFF da 6,46 → 6,5). No cambia ningún requisito: todos los pares siguen superando 4,5:1. Lo encontró el test de T3.

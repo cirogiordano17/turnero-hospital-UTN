@@ -32,10 +32,14 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
   - Resultado (2026-12-03): `docs/decisions/002-ttkbootstrap.md` escrito (aceptado) y sumado a la tabla del README de decisiones. Cada afirmación sale del resultado de T1, del plan o del código (`theme.py`, `filtro_fechas_dialog.py`, las 9 tablas del plan).
   - Decisión: ttkbootstrap 2.2.7 con tema propio "clinica_serena", que reemplaza a sv-ttk y tkcalendar. Descartadas: CustomTkinter (no tiene tabla y obliga a reescribir casi todos los widgets) y seguir con sv-ttk + `ttk.Style` propio (paleta atada a su azul; plan B de T1 que no hizo falta).
 
-- [ ] **T3. Paleta en un solo lugar y test de contraste.** RF-10, RF-12, RF-13, RF-14
+- [x] **T3. Paleta en un solo lugar y test de contraste.** RF-10, RF-12, RF-13, RF-14
   - Primero `tests/test_paleta.py`, que falla.
   - Después `frontend/styles/paleta.py`, con `PALETA`, `PARES_TEXTO_FONDO`, `PARES_FOCO` (los 5 pares de la spec), `COLORES_HORARIO_PROVISORIOS`, `FUENTES` y `contraste()`.
   - Hecho cuando: pasan `test_pares_cumplen_minimo`, `test_pares_foco_cumplen_minimo`, `test_contraste_valores_conocidos`, `test_pares_usan_colores_de_la_paleta` y `test_fuentes_lista_cerrada`, y `python -m pytest tests/ -q` está en verde.
+  - Resultado (2026-12-03): `tests/test_paleta.py` (primero en rojo: `ModuleNotFoundError` de `frontend.styles.paleta`) y `frontend/styles/paleta.py`. Tests 153/153. Los 17 pares (12 de texto y 5 de foco) dan entre 4,62 y 14,76; el más justo es #66717E sobre #F5F7F8. `paleta.py` no importa Tkinter (comprobado).
+  - Decisión: `PALETA` con una clave por uso de la tabla de la spec, más `blanco` (texto e indicador sobre rellenos) y `foco`; los pares se arman con `PALETA[...]`, así un cambio de color no deja pares desactualizados. Descartada: escribir los pares con los códigos sueltos, porque el test de "colores de la paleta" pasaría aunque la paleta cambiara.
+  - Fuera del plan: `COLORES_HORARIO_PROVISORIOS` guarda relleno, borde y texto de libre (#90EE90, green, darkgreen) y ocupado (#CCCCCC, gray, gray), copiados de `programar_turno_dialog.py`; el diccionario de fuentes usa "Segoe UI Semibold" para la seminegrita (como el plan).
+  - Diferencia menor con la spec (no cambia requisitos): la tabla de pares de texto parece truncar y no redondear (#1F2933/#FFFFFF da 14,76, la spec dice ≈ 14,7; #52606D/#FFFFFF da 6,46, dice ≈ 6,4). Todos cumplen 4,5:1. El test compara con los valores de la spec que coinciden al redondear.
 
 - [ ] **T4. Tema "clinica_serena" con ttkbootstrap.** RF-10, RF-11, RF-13, RF-14
   - Reescribir `frontend/styles/theme.py`. Sale `sv_ttk`.
