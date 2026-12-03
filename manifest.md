@@ -10,7 +10,8 @@ Fuente de verdad operativa: stack, comandos y puertas de calidad. Los principios
 | Componente | Tecnología | Versión |
 | --- | --- | --- |
 | Lenguaje | Python | 3.13 |
-| Interfaz | Tkinter + sv-ttk + tkcalendar | — |
+| Interfaz | Tkinter + ttkbootstrap (tema propio "clinica_serena", ADR-002) | ttkbootstrap 2.2.7 |
+| Selector de fecha (hasta la tarea T9 de la spec 001) | tkcalendar | — |
 | Base de datos | MySQL en Docker | 8 |
 | Acceso a datos | mysql-connector-python (DAOs propios, sin ORM) | — |
 | PDF | reportlab | — |

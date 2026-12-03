@@ -1,12 +1,14 @@
 """Boundary (UI) — Ventana principal y arranque de la aplicación."""
-import tkinter as tk
 from tkinter import ttk
+
+import ttkbootstrap as tb
+
 from .views.turnos_view import TurnosView
 from .views.pacientes_view import PacientesView
 from .views.medicos_view import MedicosView
 from .views.especialidades_view import EspecialidadesView
 from .views.reportes_view import ReportesView
-from .styles.theme import setup_theme
+from .styles.theme import aplicar_tema
 
 from boundary.persistence.database import Database
 from boundary.persistence.notificacion_dao import NotificacionDAO
@@ -27,11 +29,15 @@ def _build_scheduler(intervalo_minutos: int = 5) -> SchedulerNotificaciones:
 
 
 def run_app() -> None:
-    root = tk.Tk()
-    root.title("Turnero Médico – Hospital DAO")
+    # Ventana de ttkbootstrap: trae el manejo de estilos que usa el tema.
+    # high_dpi=False deja que Windows agrande la ventana entera cuando la
+    # pantalla tiene escala mayor a 100 %, como hasta ahora. Con True, los
+    # textos crecen pero los anchos fijos en píxeles (columnas, tamaño de la
+    # ventana) no, y las columnas de las tablas quedan cortadas.
+    root = tb.Window(title="Turnero Médico – Hospital DAO", high_dpi=False)
     root.geometry("1100x650")
 
-    setup_theme()
+    aplicar_tema(root)
 
     scheduler = _build_scheduler(intervalo_minutos=5)
     scheduler.iniciar()

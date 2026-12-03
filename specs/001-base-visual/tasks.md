@@ -41,7 +41,7 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
   - Fuera del plan: `COLORES_HORARIO_PROVISORIOS` guarda relleno, borde y texto de libre (#90EE90, green, darkgreen) y ocupado (#CCCCCC, gray, gray), copiados de `programar_turno_dialog.py`; el diccionario de fuentes usa "Segoe UI Semibold" para la seminegrita (como el plan).
   - Diferencia menor con la spec (no cambia requisitos): la tabla de pares de texto parece truncar y no redondear (#1F2933/#FFFFFF da 14,76, la spec dice ≈ 14,7; #52606D/#FFFFFF da 6,46, dice ≈ 6,4). Todos cumplen 4,5:1. El test compara con los valores de la spec que coinciden al redondear.
 
-- [ ] **T4. Tema "clinica_serena" con ttkbootstrap.** RF-10, RF-11, RF-13, RF-14
+- [x] **T4. Tema "clinica_serena" con ttkbootstrap.** RF-10, RF-11, RF-13, RF-14
   - Reescribir `frontend/styles/theme.py`. Sale `sv_ttk`.
     - El tema se registra con `ThemeDefinition("clinica_serena", COLORES_TEMA, mode="light")` y `Style().register_theme(...)`, solo si no figura en `theme_names()`.
     - Fuentes desde `paleta.py`.
@@ -54,6 +54,13 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
     - pasan `test_colores_del_tema_en_la_paleta`, `test_aplicar_tema_dos_veces` y `test_fila_bajo_mouse` (estos dos con pantalla, en `tests/test_ventana_principal.py`, que se crea en esta tarea con el fixture de una sola ventana raíz), y los tests están en verde;
     - la app abre con `python -m frontend.app` con los colores y la tipografía nuevos, sin tracebacks;
     - a mano, en una ventana de prueba o en la app, un botón `primary` se pone #0B3B4F con el mouse encima y un `danger` sigue #B42318.
+  - Resultado (2026-12-03): ttkbootstrap 2.2.7 instalado en el Python del equipo (Pillow sigue 12.2.0). `theme.py` reescrito (sale `sv_ttk`), `main_window.py` usa la ventana de ttkbootstrap, `test_colores_del_tema_en_la_paleta` en `tests/test_paleta.py` y `tests/test_ventana_principal.py` nuevo (primero en rojo: `ImportError`). Tests 156/156, ninguno salteado. Colores comprobados con una ventana de prueba fuera del repo que usa `aplicar_tema`: con el puntero movido de verdad encima, el píxel del `primary` da #0B3B4F y el del `danger` #B42318 (también presionado); la fila seleccionada gana sobre la etiqueta de fila bajo el mouse. La app abre contra `hospital_db` con fondo #F5F7F8, tabla blanca, fila seleccionada #D7ECEE y Segoe UI, sin tracebacks.
+  - Decisión: los mapas de `hover`/`pressed` se arman leyendo el mapa que ya tiene el estilo y conservando sus entradas de `disabled`; antes se hace `configure` del estilo para que ttkbootstrap lo cree en ese momento y no lo vuelva a crear (pisando los colores) con el primer botón. Descartada: escribir a mano el color de `disabled`, porque es un tono que calcula ttkbootstrap (#F2F4F5) y no está en la paleta.
+  - Fuera del plan:
+    - `tb.Window(..., high_dpi=False)`: con la escala de pantalla del equipo (150 %), `high_dpi=True` (el valor por defecto) agranda los textos pero no los anchos fijos en píxeles y cortaba las columnas de Turnos. Con `False` la ventana se ve con las mismas proporciones que antes. A 100 % no hay diferencia.
+    - `activar_fila_bajo_mouse` no guarda la fila anterior: la busca por la etiqueta (`tag_has`), así una recarga de la tabla no deja ids viejos.
+    - Se mantienen `TButton padding=6` y `TLabel padding=4` del tema anterior, para no mover las pantallas antes de T6 a T9.
+    - El botón deshabilitado sale con fondo #F2F4F5 y texto muy claro (valores de ttkbootstrap, fuera de la paleta). Revisarlo en T7 o en la spec 002.
 
 - [ ] **T5. Barra lateral, encabezado y atajos.** RF-1 a RF-7, RF-9, RNF-2
   - Primero los tests de `tests/test_ventana_principal.py` (los que necesitan pantalla se saltean sin ella).

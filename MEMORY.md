@@ -9,6 +9,7 @@
 - Hallazgos de T1 para T4/T9 anotados en `tasks.md` (estados `hover` y no `active`, foco blanco en botones rellenos, destructivo con hover fuera de la paleta si no se mapea, `.date()` en el filtro de fechas).
 - 2026-12-03 spec 001 T2 hecha: ADR-002 (`docs/decisions/002-ttkbootstrap.md`, aceptado) con ttkbootstrap 2.2.7, alternativas descartadas y hallazgos de T1; fila sumada en el README de decisiones. Sin cambios de código.
 - 2026-12-03 spec 001 T3 hecha: `frontend/styles/paleta.py` (paleta, pares de texto y de foco, colores provisorios de horario, fuentes y `contraste()` WCAG 2.1, sin Tkinter) y `tests/test_paleta.py`. Tests 153/153. Sin commitear.
+- 2026-12-03 spec 001 T4 hecha: ttkbootstrap 2.2.7 instalado; `theme.py` con el tema "clinica_serena" (sin sv-ttk), estados de botones y `activar_fila_bajo_mouse`; `main_window.py` con la ventana de ttkbootstrap (`high_dpi=False` para no cortar columnas con escala 150 %). Tests 156/156. Sin commitear. Ojo: `take_screenshots.py` (ignorado por git) todavía llama a `setup_theme`, que ya no existe.
 - El contenedor viejo `hospital_db` del usuario sigue con sus datos; pasar a `turnero-mysql` es opcional (mismo puerto: uno a la vez).
 
 ## Decisiones
@@ -25,13 +26,15 @@
 1. ~~Script de la base~~ hecho y commiteado.
 2. ~~Código viejo~~ hecho.
    - ~~Limpieza chica~~ hecha. Queda: `reports/` sin uso (deuda 9); que la app falle con mensaje claro si falta `.env` (anotado para la API; hoy usa `1234` por decisión del usuario).
-3. `/sdd` rediseño del frontend en 6 specs: 001 base visual (spec y plan aprobados 2026-12-03; 10 tareas; T1 a T3 hechas, próxima: T4 tema "clinica_serena" en `theme.py` con ttkbootstrap), 002 tablas y acciones, 003 diálogos y feedback, 004 SQL de pantallas a `control/` (deuda 2), 005 Programar/Atender turno, 006 Inicio y reportes.
+3. `/sdd` rediseño del frontend en 6 specs: 001 base visual (spec y plan aprobados 2026-12-03; 10 tareas; T1 a T4 hechas, próxima: T5 barra lateral, encabezado y atajos), 002 tablas y acciones, 003 diálogos y feedback, 004 SQL de pantallas a `control/` (deuda 2), 005 Programar/Atender turno, 006 Inicio y reportes.
    - Hallado en la auditoría, fuera de lo visual: Especialidades se borra con `DELETE` (contra el principio 9); el ID de paciente se carga a mano.
 4. `/sdd` API REST sobre los gestores con autenticación y roles (ADR por dependencias).
 5. `/sdd` consultas en lenguaje natural con la API de Claude: sin SQL generado, operaciones cerradas, sin datos personales al modelo, defensa contra prompt injection con tests.
 6. (opcional) `/sdd` rendimiento MySQL: índices medidos con EXPLAIN, evaluar pool de conexiones.
 - Al cerrar todo: sección "Cómo trabajé" en el README y sección "Integrantes" (pedir al usuario los nombres como deben figurar).
 - Una tarea por sesión; ninguna se cierra con tests en rojo.
+
+- Pendiente para T7 (spec 001): el botón deshabilitado usa el gris que calcula ttkbootstrap (#F2F4F5, texto muy claro), fuera de la paleta y con poco contraste (RF-12).
 
 ## Errores a evitar
 - Escribir SQL fuera de `boundary/persistence/`.

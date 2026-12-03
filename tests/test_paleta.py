@@ -1,8 +1,9 @@
 """
 Tests de la paleta "Clínica serena" (spec 001, RF-10, RF-12, RF-13, RF-14).
 
-Importan solo `frontend/styles/paleta.py`, que no usa Tkinter, así que no
-abren ninguna ventana.
+Importan `frontend/styles/paleta.py`, que no usa Tkinter. El test de los
+colores del tema importa además `frontend/styles/theme.py` (que carga
+ttkbootstrap), pero tampoco abre ninguna ventana.
 """
 import pytest
 
@@ -104,3 +105,17 @@ def test_fuentes_lista_cerrada():
     }
     for familia, _tamano in FUENTES.values():
         assert familia.startswith(FAMILIA)
+
+
+def test_colores_del_tema_en_la_paleta():
+    """RF-10, RF-11: los 16 colores del tema "clinica_serena" salen de la paleta."""
+    from frontend.styles.theme import COLORES_TEMA
+
+    colores = set(PALETA.values())
+    assert len(COLORES_TEMA) == 16
+    for nombre, color in COLORES_TEMA.items():
+        assert color in colores, f"{nombre} = {color}"
+    # Los dos colores que más se ven, tal como los fija el plan.
+    assert COLORES_TEMA["primary"] == PALETA["principal"]
+    assert COLORES_TEMA["danger"] == PALETA["destructivo"]
+    assert COLORES_TEMA["selectbg"] == PALETA["fila_seleccionada"]

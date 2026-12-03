@@ -1,10 +1,195 @@
-from tkinter import ttk
-import sv_ttk
+"""
+Tema "clinica_serena" de la app, armado con ttkbootstrap (spec 001).
 
-def setup_theme():
-    sv_ttk.set_theme("light")
+Todos los colores y fuentes salen de `paleta.py`: este archivo solo los
+aplica a los estilos de los widgets. No escribe colores propios.
+"""
+from tkinter import font as tkfont
 
-    style = ttk.Style()
-    style.configure("TButton", padding=6)
-    style.configure("TLabel", padding=4)
-    style.configure("Treeview", rowheight=28)
+from ttkbootstrap import Style
+from ttkbootstrap.style.theme import ThemeDefinition
+
+from .paleta import FUENTES, PALETA
+
+NOMBRE_TEMA = "clinica_serena"
+
+# Los 16 colores que pide ttkbootstrap para definir un tema. Algunos la app
+# no los usa (success, info, warning), pero el tema los exige: también salen
+# de la paleta para que ningún widget muestre un color ajeno.
+COLORES_TEMA = {
+    "primary": PALETA["principal"],
+    "secondary": PALETA["texto_secundario"],
+    "success": PALETA["principal"],
+    "info": PALETA["principal"],
+    "warning": PALETA["destructivo"],
+    "danger": PALETA["destructivo"],
+    "light": PALETA["fondo"],
+    "dark": PALETA["barra_lateral"],
+    "bg": PALETA["fondo"],
+    "fg": PALETA["texto"],
+    "selectbg": PALETA["fila_seleccionada"],
+    "selectfg": PALETA["texto"],
+    "border": PALETA["bordes"],
+    "inputfg": PALETA["texto"],
+    "inputbg": PALETA["campo"],
+    "active": PALETA["fila_hover"],
+}
+
+# Fuentes con nombre de Tk: casi todos los widgets las usan si no se les
+# indica otra, así que cambiarlas cambia la letra de toda la app.
+_FUENTES_CON_NOMBRE = ("TkDefaultFont", "TkTextFont", "TkHeadingFont", "TkMenuFont")
+
+# Partes del botón que se pintan con el color de fondo. ttkbootstrap usa las
+# cuatro para dibujar el relleno y el borde.
+_PARTES_DEL_RELLENO = ("background", "darkcolor", "lightcolor", "bordercolor")
+
+# Etiqueta que lleva la fila de una tabla mientras el mouse está encima.
+ETIQUETA_BAJO_MOUSE = "bajo_mouse"
+
+
+def aplicar_tema(root):
+    """
+    Activa el tema "clinica_serena" en la ventana `root` y ajusta fuentes,
+    estilos propios, color del indicador de foco y colores de los botones al
+    pasar el mouse o presionarlos.
+
+    Se puede llamar más de una vez: el tema se registra solo si todavía no
+    existe (cada ventana raíz nueva arranca con un estilo nuevo).
+    """
+    estilo = Style()
+    if NOMBRE_TEMA not in estilo.theme_names():
+        estilo.register_theme(ThemeDefinition(NOMBRE_TEMA, COLORES_TEMA, mode="light"))
+    estilo.theme_use(NOMBRE_TEMA)
+
+    _aplicar_fuentes(root, estilo)
+    _aplicar_estilos_propios(estilo)
+    _aplicar_estados_de_botones(estilo)
+
+
+def _aplicar_fuentes(root, estilo):
+    """Pone la tipografía de la paleta en las fuentes con nombre y en los títulos."""
+    familia, tamano = FUENTES["texto"]
+    for nombre in _FUENTES_CON_NOMBRE:
+        tkfont.nametofont(nombre, root=root).configure(family=familia, size=tamano)
+    estilo.configure("TLabelframe.Label", font=FUENTES["titulo_recuadro"])
+    estilo.configure("Treeview.Heading", font=FUENTES["etiqueta"])
+
+
+def _aplicar_estilos_propios(estilo):
+    """Estilos de la barra lateral, del encabezado y de las tablas."""
+    estilo.configure("TButton", padding=6)
+    estilo.configure("TLabel", padding=4)
+    # La fila seleccionada usa los colores selectbg/selectfg del tema.
+    estilo.configure("Treeview", rowheight=28)
+
+    # Barra lateral: sección inactiva y sección activa. El indicador de foco
+    # va blanco porque se dibuja sobre el relleno de color (RF-13).
+    estilo.configure(
+        "Lateral.TButton",
+        background=PALETA["barra_lateral"],
+        foreground=PALETA["texto_lateral"],
+        font=FUENTES["lateral"],
+        focuscolor=PALETA["blanco"],
+        anchor="w",
+    )
+    estilo.configure(
+        "LateralActiva.TButton",
+        background=PALETA["lateral_activa"],
+        foreground=PALETA["texto_lateral_activa"],
+        font=FUENTES["lateral"],
+        focuscolor=PALETA["blanco"],
+        anchor="w",
+    )
+    estilo.configure("Encabezado.TFrame", background=PALETA["encabezado"])
+    estilo.configure(
+        "Encabezado.TLabel",
+        background=PALETA["encabezado"],
+        foreground=PALETA["texto"],
+    )
+
+
+def _aplicar_estados_de_botones(estilo):
+    """
+    Colores de los botones al pasar el mouse ("hover") o presionarlos
+    ("pressed"), tomados de la paleta en lugar de los tonos que calcula
+    ttkbootstrap:
+    - principal: pasa al color de la barra lateral;
+    - destructivo: queda igual (si no se fija, ttkbootstrap lo cambia a un
+      rojo que no está en la paleta);
+    - barra lateral: la sección inactiva se pinta con el color principal y la
+      activa no cambia.
+    """
+    estados = {
+        "primary.TButton": PALETA["barra_lateral"],
+        "danger.TButton": PALETA["destructivo"],
+        "Lateral.TButton": PALETA["principal"],
+        "LateralActiva.TButton": PALETA["lateral_activa"],
+    }
+    for nombre_estilo, color in estados.items():
+        # El indicador de foco va blanco sobre el relleno de color (RF-13).
+        # Configurar el estilo también hace que ttkbootstrap lo cree ahora, así
+        # no lo vuelve a crear (y pisa estos colores) al aparecer el primer botón.
+        estilo.configure(nombre_estilo, focuscolor=PALETA["blanco"])
+        for parte in _PARTES_DEL_RELLENO:
+            estilo.map(nombre_estilo, **{parte: _con_hover_y_pressed(estilo, nombre_estilo, parte, color)})
+
+
+def _con_hover_y_pressed(estilo, nombre_estilo, parte, color):
+    """
+    Lista de estados para `estilo.map`: conserva lo que el tema ya tenía para
+    el botón deshabilitado y suma `color` para "pressed" y "hover".
+    `estilo.map` reemplaza la lista entera, por eso hay que repetir el estado
+    deshabilitado.
+    """
+    actuales = estilo.map(nombre_estilo, query_opt=parte) or []
+    deshabilitados = [
+        (" ".join(estado[:-1]), estado[-1])
+        for estado in actuales
+        if "disabled" in estado[:-1]
+    ]
+    return deshabilitados + [
+        ("pressed !disabled", color),
+        ("hover !disabled", color),
+    ]
+
+
+def activar_fila_bajo_mouse(tabla):
+    """
+    Pinta con el color de "fila bajo el mouse" la fila de `tabla` (una
+    Treeview) sobre la que está el puntero. La fila seleccionada no cambia de
+    color. Se llama una vez, después de crear la tabla.
+    """
+    tabla.tag_configure(ETIQUETA_BAJO_MOUSE, background=PALETA["fila_hover"])
+    # add="+" suma estas acciones a las que la tabla ya tenga, sin reemplazarlas.
+    tabla.bind(
+        "<Motion>",
+        lambda evento: _marcar_fila_bajo_mouse(tabla, tabla.identify_row(evento.y)),
+        add="+",
+    )
+    tabla.bind("<Leave>", lambda _evento: _sacar_fila_bajo_mouse(tabla), add="+")
+
+
+def _marcar_fila_bajo_mouse(tabla, fila):
+    """
+    Deja la etiqueta solo en `fila` (el id de la fila bajo el mouse, o "" si
+    el mouse no está sobre ninguna). Si la fila está seleccionada no la
+    marca, para que conserve el color de selección.
+    """
+    for otra in tabla.tag_has(ETIQUETA_BAJO_MOUSE):
+        if otra != fila or otra in tabla.selection():
+            _quitar_etiqueta(tabla, otra)
+    if fila and fila not in tabla.selection() and not tabla.tag_has(ETIQUETA_BAJO_MOUSE, fila):
+        etiquetas = list(tabla.item(fila, "tags") or ())
+        tabla.item(fila, tags=etiquetas + [ETIQUETA_BAJO_MOUSE])
+
+
+def _sacar_fila_bajo_mouse(tabla):
+    """Quita la etiqueta de todas las filas (el mouse salió de la tabla)."""
+    for fila in tabla.tag_has(ETIQUETA_BAJO_MOUSE):
+        _quitar_etiqueta(tabla, fila)
+
+
+def _quitar_etiqueta(tabla, fila):
+    """Quita la etiqueta de "fila bajo el mouse" de `fila`, sin tocar las otras."""
+    etiquetas = [e for e in (tabla.item(fila, "tags") or ()) if e != ETIQUETA_BAJO_MOUSE]
+    tabla.item(fila, tags=etiquetas)
