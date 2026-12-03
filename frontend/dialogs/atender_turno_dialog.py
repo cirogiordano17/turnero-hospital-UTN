@@ -257,7 +257,7 @@ Horario: {turno_data['horario']}"""
         
         # Guardar en la BD
         db = Database()
-        if not db.conectar("127.0.0.1:3306/hospital_db"):
+        if not db.conectar():
             messagebox.showerror("Error", "No se pudo conectar a la base de datos")
             return
         
@@ -408,7 +408,7 @@ Horario: {turno_data['horario']}"""
         try:
             # Buscar la receta asociada al historial
             db = Database()
-            if not db.conectar("127.0.0.1:3306/hospital_db"):
+            if not db.conectar():
                 messagebox.showerror("Error", "No se pudo conectar a la base de datos")
                 return
             

@@ -1,48 +1,33 @@
-from typing import Optional
 import mysql.connector
 from mysql.connector import Error
 from datetime import datetime
 
+from boundary.persistence.database import config_db
+
 
 class Database:
-    """Clase para manejar la conexión a la base de datos MySQL"""
-    
-    _instancia: Optional['Database'] = None
+    """Conexión a MySQL que usan algunas pantallas del frontend.
+
+    A diferencia de boundary/persistence/database.py, cada instancia abre su
+    propia conexión. Toma los datos de conexión de config_db() (el .env).
+    Se reemplaza cuando esas pantallas pasen por control/.
+    """
     
     def __init__(self):
         """Inicializa la conexión a la BD"""
         if not hasattr(self, '_initialized'):
             self.connection = None
-            self.host = "127.0.0.1"
-            self.port = 3306
-            self.user = "root"
-            self.password = "1234"  # ← CAMBIAR AQUÍ || si no tienes contraseña, dejar vacío: self.password = ""
-            self.database = "hospital_db"
+            config = config_db()
+            self.host = config["host"]
+            self.port = config["port"]
+            self.user = config["user"]
+            self.password = config["password"]
+            self.database = config["database"]
             self._initialized = True
     
-    @classmethod
-    def obtener_instancia(cls):
-        """Obtiene la única instancia de Database"""
-        if cls._instancia is None:
-            cls._instancia = cls()
-        return cls._instancia
-    
-    def conectar(self, connection_string=None):
-        """
-        Conecta a la base de datos
-        
-        Args:
-            connection_string: Formato "host:puerto/database" (opcional)
-        """
+    def conectar(self):
+        """Abre la conexión con los datos de config_db(). Devuelve True si conectó."""
         try:
-            if connection_string:
-                # Parsear connection_string
-                parts = connection_string.split('/')
-                host_port = parts[0].split(':')
-                self.host = host_port[0]
-                self.port = int(host_port[1]) if len(host_port) > 1 else 3306
-                self.database = parts[1] if len(parts) > 1 else "hospital_db"
-            
             self.connection = mysql.connector.connect(
                 host=self.host,
                 port=self.port,

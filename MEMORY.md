@@ -4,6 +4,7 @@
 - 2026-12-03: adoptado el flujo con specs (`AGENTS.md`, `manifest.md`, constitución, dominio, arquitectura, glosario, ADR-001, agentes, comandos y skills). Detalle en `docs/historial/2026-12-03-adopcion-harness.md`.
 - 2026-12-03 `/feature` script de la base hecho y commiteado: `create.sql` e `inserts.sql` ahora en git, esquema completo (incluye `contactos_paciente`), datos ficticios con contactos `@example.com`, `SET NAMES utf8mb4`, `compose.yaml` (`turnero-mysql`, crea la base sola) y `tests/test_esquema.py`. Verificado desde cero en el puerto 3307: 15 tablas, 3 vistas, acentos bien, la app abre. Tests 56/56. Detalle en `docs/historial/2026-12-03-script-base.md`.
 - 2026-12-03 `/feature` código viejo: borrados `models/`, `gestores/` y `main.py` (38 archivos; último commit que los tiene: `789e704`). Antes se comprobó que los 67 módulos vivos importan con esos paquetes bloqueados. Nuevo `tests/test_imports.py` (un test por módulo). Tests 128/128, la app abre. Detalle en `docs/historial/2026-12-03-codigo-viejo.md`.
+- 2026-12-03 `/feature` limpieza chica: borrados `turnos_pacientes.*` y `__init__.py` de la raíz; `config_db()` en `boundary/persistence/database.py` es la única fuente de conexión y `data/database.py` la usa (antes: 127.0.0.1:3306 y 1234 fijos, más el texto de conexión en 13 llamadas de 6 pantallas y en `generar_turnos.py`). Tests 132/132 (`pytest` y `python -m pytest`); verificado con `DB_PORT=3307`. Detalle en `docs/historial/2026-12-03-limpieza-chica.md`.
 - El contenedor viejo `hospital_db` del usuario sigue con sus datos; pasar a `turnero-mysql` es opcional (mismo puerto: uno a la vez).
 
 ## Decisiones
@@ -18,7 +19,7 @@
 ## Próximos pasos (backlog, en orden)
 1. ~~Script de la base~~ hecho y commiteado.
 2. ~~Código viejo~~ hecho.
-   - Pendiente chico (`/feature`): `turnos_pacientes.json`/`.csv` y `__init__.py` de la raíz; `data/database.py` → conexión de `boundary/` (deuda 8); `reports/` sin uso (deuda 9).
+   - ~~Limpieza chica~~ hecha. Queda: `reports/` sin uso (deuda 9); que la app falle con mensaje claro si falta `.env` (anotado para la API; hoy usa `1234` por decisión del usuario).
 3. `/sdd` rediseño del frontend con CustomTkinter (sanatorio moderno). Agente `ux-ui` para la auditoría.
 4. `/sdd` API REST sobre los gestores con autenticación y roles (ADR por dependencias).
 5. `/sdd` consultas en lenguaje natural con la API de Claude: sin SQL generado, operaciones cerradas, sin datos personales al modelo, defensa contra prompt injection con tests.
@@ -30,4 +31,4 @@
 - Escribir SQL fuera de `boundary/persistence/`.
 - Escribir rutas locales o datos personales en archivos versionados.
 - Correr un `.sql` sin `SET NAMES utf8mb4`: los acentos quedan como "GonzÃ¡lez".
-- `data/database.py` ignora `.env` (puerto y contraseña fijos): las pantallas que lo usan van a otra base si cambia `DB_PORT`.
+- Usar la conexión compartida de `boundary/` desde pantallas que abren y cierran conexión: el hilo de recordatorios usa la misma y se la pueden cerrar en medio de una consulta.

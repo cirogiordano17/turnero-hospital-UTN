@@ -56,7 +56,7 @@ class ProgramarTurnoDialog:
     def _obtener_especialidades_directo(self):
         """Obtiene especialidades directamente de la BD"""
         db = Database()
-        if not db.conectar("127.0.0.1:3306/hospital_db"):
+        if not db.conectar():
             return []
         
         try:
@@ -72,7 +72,7 @@ class ProgramarTurnoDialog:
     def _obtener_medicos_directo(self):
         """Obtiene médicos directamente de la BD con sus especialidades"""
         db = Database()
-        if not db.conectar("127.0.0.1:3306/hospital_db"):
+        if not db.conectar():
             return []
         
         try:
@@ -206,7 +206,7 @@ class ProgramarTurnoDialog:
     def _obtener_medicos_por_especialidad(self, id_especialidad: int):
         """Obtiene médicos que tienen una especialidad específica"""
         db = Database()
-        if not db.conectar("127.0.0.1:3306/hospital_db"):
+        if not db.conectar():
             return []
         
         try:

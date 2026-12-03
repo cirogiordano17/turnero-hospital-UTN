@@ -12,6 +12,21 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 
+def config_db() -> dict:
+    """Datos de conexión leídos del .env (o de las variables de entorno).
+
+    Es la única fuente de configuración de la base: la usan esta clase y
+    la conexión vieja de data/database.py.
+    """
+    return {
+        "host": os.getenv("DB_HOST", "127.0.0.1"),
+        "port": int(os.getenv("DB_PORT", "3306")),
+        "user": os.getenv("DB_USER", "root"),
+        "password": os.getenv("DB_PASSWORD", "1234"),
+        "database": os.getenv("DB_NAME", "hospital_db"),
+    }
+
+
 class Database:
     """
     Singleton que gestiona la conexión a MySQL.
@@ -37,11 +52,12 @@ class Database:
     def __init__(self) -> None:
         if self._configured:
             return
-        self._host = os.getenv("DB_HOST", "127.0.0.1")
-        self._port = int(os.getenv("DB_PORT", "3306"))
-        self._user = os.getenv("DB_USER", "root")
-        self._password = os.getenv("DB_PASSWORD", "1234")
-        self._database = os.getenv("DB_NAME", "hospital_db")
+        config = config_db()
+        self._host = config["host"]
+        self._port = config["port"]
+        self._user = config["user"]
+        self._password = config["password"]
+        self._database = config["database"]
         self.connection: Optional[mysql.connector.MySQLConnection] = None
         self.last_insert_id: int = 0
         self._configured = True

@@ -29,7 +29,7 @@ def generar_turnos_desde_agendas(fecha_inicio: date = None, dias_adelante: int =
     
     db = Database()
     
-    if not db.conectar("127.0.0.1:3306/hospital_db"):
+    if not db.conectar():
         print("[ERROR] No se pudo conectar a la base de datos")
         return False
     

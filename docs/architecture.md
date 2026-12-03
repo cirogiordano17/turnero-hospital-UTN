@@ -21,12 +21,13 @@ reports/                  Reportes y gráficos (matplotlib); los usa frontend/vi
 data/
   sql/create.sql          Esquema completo; sql/inserts.sql datos ficticios; sql/migrations/ cambios para bases existentes.
   generar_turnos.py       Genera turnos libres de ejemplo a partir de las agendas.
-  database.py             Conexión vieja (ver deuda técnica).
+  database.py             Conexión que usan 6 pantallas y generar_turnos.py; lee config_db() (ver deuda 2).
 tests/                    pytest; los Gestor* se prueban con DAOs falsos (MagicMock); test_imports.py carga todos los módulos.
 ```
 
 ## Cómo se conectan
 - Los `Gestor*` reciben sus DAOs por el constructor (por ejemplo `GestorTurno(turno_dao, medico_dao, ...)`). Por eso en los tests se les pasa un `MagicMock` en lugar del DAO real y no hace falta base de datos.
+- `config_db()` en `boundary/persistence/database.py` es la única fuente de los datos de conexión (lee el `.env`).
 - `boundary/persistence/database.py` crea una sola instancia de `Database` para toda la app y se usa con `with db:` para abrir y cerrar la conexión.
 
 ## Deuda técnica conocida (verificada el 2026-12-03)
@@ -35,7 +36,7 @@ tests/                    pytest; los Gestor* se prueban con DAOs falsos (MagicM
 3. **Inasistencia automática por SQL:** `TurnoDAO.marcar_inasistencias_vencidas` hace un `UPDATE` directo; no pasa por los estados de `Turno` ni registra el cambio en `cambio_estado`.
 4. **Borrados en cascada:** en `create.sql`, borrar un paciente o un médico borra sus turnos, historiales y recetas (`ON DELETE CASCADE`).
 5. **README desactualizado:** menciona `requirements.txt` (no existe), una carpeta raíz `turnero-hospital-UTN/` y una tabla de principios de diseño. (La sección de instalación de la base ya está al día.)
-6. **Archivos sueltos en la raíz:** `turnos_pacientes.json` y `.csv` (salidas de exportación de `reports/exports.py`; ningún archivo del código los nombra) y `__init__.py`.
+6. ~~Archivos sueltos en la raíz~~ (`turnos_pacientes.*`, `__init__.py`): borrados el 2026-12-03.
 7. Sin `requirements.txt`: las versiones de las dependencias no están fijadas.
-8. **Conexión vieja con valores fijos:** `data/database.py` (usado por 7 pantallas y `data/generar_turnos.py`) tiene host, puerto y contraseña escritos en el código, no lee `.env`. Esas pantallas pueden conectarse a otra base que el resto de la app.
+8. ~~Conexión vieja con valores fijos~~: desde el 2026-12-03 `data/database.py` toma los datos de `config_db()` (el `.env`), igual que `boundary/`. Sigue abriendo su propia conexión por pantalla; se borra cuando esas pantallas pasen por `control/` (deuda 2).
 9. **`reports/` casi sin uso:** la app solo usa `reports/asistencia.py`. `exports.py`, `pacientes.py`, `periodos.py` y `turnos.py` no se llaman desde ningún lado y sus anotaciones de tipo apuntan a un módulo `medico` que no es `entities/medico.py`.
