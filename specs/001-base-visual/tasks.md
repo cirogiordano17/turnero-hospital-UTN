@@ -25,10 +25,12 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
     - `DateEntry` recibe `date_format` (`dateformat` está en desuso). `get_date()` devuelve `datetime`, no `date`: en T9 hay que pasar `.date()` al callback para que siga llegando un `date` (RF-20).
     - Con dos ventanas raíz seguidas, la segunda tiene un `Style` nuevo (no es el mismo objeto). Registrando el tema si no figura en `theme_names()`, funciona: tema, fila seleccionada y `get_date()` correctos.
 
-- [ ] **T2. ADR-002 de ttkbootstrap.** RF-10, RF-14
+- [x] **T2. ADR-002 de ttkbootstrap.** RF-10, RF-14
   - Escribir `docs/decisions/002-ttkbootstrap.md` con contexto, decisión (versión exacta de T1), alternativas descartadas (CustomTkinter: no tiene tabla y obliga a reescribir casi todos los widgets; seguir con sv-ttk: paleta atada a su azul) y consecuencias (salen sv-ttk y tkcalendar; sin `requirements.txt` por ahora, deuda 7).
   - Sumar la fila en `docs/decisions/README.md`.
   - Hecho cuando: el ADR existe con las cuatro secciones y la versión exacta, figura en la tabla del README de decisiones, y cada afirmación del ADR se puede señalar en el resultado de T1 o en el código.
+  - Resultado (2026-12-03): `docs/decisions/002-ttkbootstrap.md` escrito (aceptado) y sumado a la tabla del README de decisiones. Cada afirmación sale del resultado de T1, del plan o del código (`theme.py`, `filtro_fechas_dialog.py`, las 9 tablas del plan).
+  - Decisión: ttkbootstrap 2.2.7 con tema propio "clinica_serena", que reemplaza a sv-ttk y tkcalendar. Descartadas: CustomTkinter (no tiene tabla y obliga a reescribir casi todos los widgets) y seguir con sv-ttk + `ttk.Style` propio (paleta atada a su azul; plan B de T1 que no hizo falta).
 
 - [ ] **T3. Paleta en un solo lugar y test de contraste.** RF-10, RF-12, RF-13, RF-14
   - Primero `tests/test_paleta.py`, que falla.
