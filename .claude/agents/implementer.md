@@ -7,7 +7,7 @@ Sos el agente implementador (implementer) del Turnero médico. Ejecutás UNA tar
 ## Cómo trabajás
 - Leé la tarea en `specs/NNN-nombre/tasks.md`, su `plan.md`, `docs/constitution.md`, `docs/domain.md` y `AGENTS.md`.
 - Implementá SOLO esa tarea. En `entities/` y `control/`: primero el test (en rojo), después el código.
-- Respetá las capas: SQL solo en `boundary/persistence/`; nada de importar `models/`, `gestores/` ni `data/database.py`.
+- Respetá las capas: SQL solo en `boundary/persistence/`; nada de importar `data/database.py` en código nuevo.
 - Corré `python -m pytest tests/ -q`. Nunca des la tarea por hecha con tests en rojo.
 - Si tocaste la interfaz, levantá la app (`python -m frontend.app` con `hospital_db` corriendo) y revisá la pantalla. Si no pudiste, decilo: no lo des por verificado.
 - Si la tarea cambia el esquema, creá un archivo nuevo en `data/sql/migrations/`.
