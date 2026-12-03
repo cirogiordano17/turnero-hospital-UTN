@@ -1,4 +1,5 @@
 """Boundary (UI) — Ventana principal y arranque de la aplicación."""
+from datetime import date
 from tkinter import ttk
 
 import ttkbootstrap as tb
@@ -28,6 +29,127 @@ def _build_scheduler(intervalo_minutos: int = 5) -> SchedulerNotificaciones:
     return SchedulerNotificaciones(gestor, intervalo_minutos)
 
 
+def texto_fecha(dia: date) -> str:
+    """Fecha en el formato del encabezado: dd/mm/aaaa (RF-7)."""
+    return dia.strftime("%d/%m/%Y")
+
+
+class MarcoPrincipal(ttk.Frame):
+    """
+    Contenido de la ventana principal: barra lateral a la izquierda con un
+    botón por sección, encabezado arriba con el nombre de la sección activa y
+    la fecha de hoy, y debajo la sección activa.
+
+    `secciones` es una lista de (nombre, función que construye la vista
+    recibiendo el contenedor). Todas las vistas se construyen al abrir y
+    después solo se muestran: así cada una conserva sus filtros y datos al
+    volver a ella (RF-6, RNF-2), como pasaba con las pestañas.
+
+    `hoy` devuelve la fecha del día; los tests pasan una fecha fija.
+    """
+
+    def __init__(self, parent, secciones, hoy=date.today):
+        super().__init__(parent)
+        self._hoy = hoy
+        self.nombres = [nombre for nombre, _ in secciones]
+        self.activa = None
+
+        # Barra lateral: un botón por sección, en el orden recibido (RF-1).
+        barra = ttk.Frame(self, style="Lateral.TFrame", padding=(0, 16))
+        barra.pack(side="left", fill="y")
+        self.botones = []
+        for i, nombre in enumerate(self.nombres):
+            boton = ttk.Button(
+                barra,
+                text=nombre,
+                style="Lateral.TButton",
+                width=16,
+                command=lambda i=i: self.mostrar(i),
+            )
+            boton.pack(fill="x")
+            self.botones.append(boton)
+
+        derecha = ttk.Frame(self)
+        derecha.pack(side="left", fill="both", expand=True)
+
+        # Encabezado: nombre de la sección a la izquierda, fecha a la derecha.
+        encabezado = ttk.Frame(derecha, style="Encabezado.TFrame", padding=(20, 12))
+        encabezado.pack(fill="x")
+        self.etiqueta_nombre = ttk.Label(encabezado, style="EncabezadoTitulo.TLabel")
+        self.etiqueta_nombre.pack(side="left")
+        self.etiqueta_fecha = ttk.Label(encabezado, style="EncabezadoFecha.TLabel")
+        self.etiqueta_fecha.pack(side="right")
+        ttk.Separator(derecha, orient="horizontal").pack(fill="x")
+
+        # Todas las vistas en la misma celda; la activa se pone arriba.
+        contenedor = ttk.Frame(derecha)
+        contenedor.pack(fill="both", expand=True)
+        contenedor.rowconfigure(0, weight=1)
+        contenedor.columnconfigure(0, weight=1)
+        self.vistas = []
+        for _, construir in secciones:
+            vista = construir(contenedor)
+            vista.grid(row=0, column=0, sticky="nsew")
+            self.vistas.append(vista)
+
+        # Atajos Alt+1 a Alt+5, atados a la ventana principal y no a toda la
+        # app: si el foco está en un diálogo, no cambian de sección.
+        self._ventana = self.winfo_toplevel()
+        self._atajos = []
+        for i in range(len(self.nombres)):
+            secuencia = f"<Alt-Key-{i + 1}>"
+            funcion = self._ventana.bind(
+                secuencia, lambda _evento, i=i: self._por_atajo(i), add="+"
+            )
+            self._atajos.append((secuencia, funcion))
+
+        self.mostrar(0)  # RF-5: arranca en la primera sección (Turnos).
+
+    def mostrar(self, indice):
+        """
+        Muestra la sección `indice` sin volver a construirla, la marca como
+        activa en la barra lateral y actualiza el encabezado. La fecha se
+        vuelve a tomar siempre, así cambia si la app quedó abierta después
+        de medianoche (RF-9).
+        """
+        self.etiqueta_fecha.configure(text=texto_fecha(self._hoy()))
+        if indice == self.activa:
+            return  # ya está a la vista: no se toca nada más
+        self.vistas[indice].tkraise()
+        for i, boton in enumerate(self.botones):
+            boton.configure(style="LateralActiva.TButton" if i == indice else "Lateral.TButton")
+        self.etiqueta_nombre.configure(text=self.nombres[indice])
+        self.activa = indice
+
+    def _por_atajo(self, indice):
+        """
+        Cambia de sección con el atajo. Devuelve "break" para que Tk no siga
+        procesando la tecla y no se escriba nada en el campo con foco (RF-4).
+        """
+        self.mostrar(indice)
+        return "break"
+
+    def destroy(self):
+        """Saca los atajos de la ventana antes de destruir el marco."""
+        for secuencia, funcion in self._atajos:
+            try:
+                self._ventana.unbind(secuencia, funcion)
+            except Exception:
+                pass  # la ventana ya no existe
+        self._atajos = []
+        super().destroy()
+
+
+# Secciones de la barra lateral, en el orden de la spec (RF-1).
+SECCIONES = [
+    ("Turnos", TurnosView),
+    ("Pacientes", PacientesView),
+    ("Médicos", MedicosView),
+    ("Especialidades", EspecialidadesView),
+    ("Reportes", ReportesView),
+]
+
+
 def run_app() -> None:
     # Ventana de ttkbootstrap: trae el manejo de estilos que usa el tema.
     # high_dpi=False deja que Windows agrande la ventana entera cuando la
@@ -42,14 +164,7 @@ def run_app() -> None:
     scheduler = _build_scheduler(intervalo_minutos=5)
     scheduler.iniciar()
 
-    nb = ttk.Notebook(root)
-    nb.pack(fill="both", expand=True)
-
-    nb.add(TurnosView(nb), text="Turnos")
-    nb.add(PacientesView(nb), text="Pacientes")
-    nb.add(MedicosView(nb), text="Médicos")
-    nb.add(EspecialidadesView(nb), text="Especialidades")
-    nb.add(ReportesView(nb), text="Reportes")
+    MarcoPrincipal(root, SECCIONES).pack(fill="both", expand=True)
 
     def on_closing() -> None:
         scheduler.detener()

@@ -6,9 +6,12 @@ porque cada ventana raíz nueva crea su propio estilo. Si no hay pantalla
 (por ejemplo, en un servidor sin escritorio), se saltean.
 """
 import tkinter as tk
+from datetime import date
+from tkinter import ttk
 
 import pytest
 
+from frontend.main_window import MarcoPrincipal, texto_fecha
 from frontend.styles.paleta import PALETA
 from frontend.styles.theme import (
     ETIQUETA_BAJO_MOUSE,
@@ -97,3 +100,137 @@ def test_fila_bajo_mouse(raiz):
         assert marcadas() == set()
     finally:
         tabla.destroy()
+
+
+# --- Barra lateral, encabezado y atajos (T5) ---------------------------------
+
+NOMBRES = ["Turnos", "Pacientes", "Médicos", "Especialidades", "Reportes"]
+
+
+def _secciones_falsas(contador=None):
+    """
+    Cinco secciones simples (frames vacíos) con los nombres reales, para no
+    construir las vistas de verdad ni tocar la base. Si se pasa `contador`
+    (un diccionario), cuenta cuántas veces se construye cada sección.
+    """
+    def fabrica(nombre):
+        def construir(padre):
+            if contador is not None:
+                contador[nombre] = contador.get(nombre, 0) + 1
+            return ttk.Frame(padre)
+        return construir
+
+    return [(nombre, fabrica(nombre)) for nombre in NOMBRES]
+
+
+@pytest.fixture
+def marco(raiz):
+    """Un MarcoPrincipal con secciones falsas, que se destruye al terminar."""
+    creado = MarcoPrincipal(raiz, _secciones_falsas(), hoy=lambda: date(2026, 12, 3))
+    creado.pack(fill="both", expand=True)
+    raiz.update_idletasks()
+    yield creado
+    creado.destroy()
+
+
+def _atajo(widget, numero):
+    """
+    Simula Alt+número con el foco en `widget` y deja que Tk procese el
+    evento. Tk entrega las teclas al widget con foco, por eso se lo da antes.
+    Se pasa el código de la tecla para que el evento lleve el carácter, como
+    una tecla real (sin él, un campo de texto no escribiría nada igual).
+    """
+    widget.focus_force()
+    widget.update()
+    widget.event_generate("<Alt-KeyPress>", keysym=str(numero), keycode=ord(str(numero)))
+    widget.update()
+
+
+def test_texto_fecha():
+    """RF-7: la fecha del encabezado va en formato dd/mm/aaaa."""
+    assert texto_fecha(date(2026, 12, 3)) == "03/12/2026"
+    assert texto_fecha(date(2027, 1, 31)) == "31/01/2027"
+
+
+def test_orden_y_seccion_inicial(marco):
+    """RF-1 y RF-5: los botones salen en orden y arranca en la primera sección."""
+    assert [b.cget("text") for b in marco.botones] == NOMBRES
+    assert marco.activa == 0
+    assert str(marco.botones[0].cget("style")) == "LateralActiva.TButton"
+    assert all(str(b.cget("style")) == "Lateral.TButton" for b in marco.botones[1:])
+
+
+def test_clic_marca_activa(marco):
+    """RF-2: al hacer clic en una sección queda activa y las demás inactivas."""
+    marco.botones[3].invoke()
+    assert marco.activa == 3
+    for i, boton in enumerate(marco.botones):
+        esperado = "LateralActiva.TButton" if i == 3 else "Lateral.TButton"
+        assert str(boton.cget("style")) == esperado
+
+
+def test_atajos(marco):
+    """RF-3: Alt+1 a Alt+5 muestran la sección 1 a 5, igual que un clic."""
+    for numero in (2, 5, 3, 1, 4):
+        _atajo(marco.vistas[marco.activa], numero)
+        assert marco.activa == numero - 1
+        assert str(marco.botones[numero - 1].cget("style")) == "LateralActiva.TButton"
+
+
+def test_atajo_no_escribe(raiz, marco):
+    """RF-4: con el foco en un campo de texto, el atajo no escribe nada."""
+    # Con la ventana oculta, Tk no le da el foco a nadie y el campo no
+    # recibiría ninguna tecla: se la muestra durante este test.
+    raiz.deiconify()
+    try:
+        campo = ttk.Entry(marco.vistas[0])
+        campo.pack()
+        campo.insert(0, "Gómez")
+        campo.focus_force()
+        campo.update()
+        # Control: la misma tecla sin Alt sí llega al campo y escribe.
+        campo.event_generate("<KeyPress>", keysym="7", keycode=ord("7"))
+        campo.update()
+        assert campo.get() == "Gómez7"
+
+        _atajo(campo, 2)
+        assert marco.activa == 1
+        assert campo.get() == "Gómez7"
+    finally:
+        raiz.withdraw()
+        raiz.update()
+
+
+def test_no_reconstruye(raiz):
+    """RNF-2 y RF-6: cada sección se construye una sola vez, al abrir."""
+    contador = {}
+    creado = MarcoPrincipal(raiz, _secciones_falsas(contador), hoy=lambda: date(2026, 12, 3))
+    try:
+        assert contador == {nombre: 1 for nombre in NOMBRES}
+        vistas = list(creado.vistas)
+        for i in (1, 2, 0, 4, 3, 0, 0):
+            creado.mostrar(i)
+        _atajo(creado.vistas[0], 5)
+        assert contador == {nombre: 1 for nombre in NOMBRES}
+        assert creado.vistas == vistas
+    finally:
+        creado.destroy()
+
+
+def test_encabezado_y_fecha(raiz):
+    """RF-7 y RF-9: el encabezado muestra la sección activa y vuelve a tomar la fecha."""
+    fechas = iter([date(2026, 12, 3), date(2026, 12, 4), date(2026, 12, 5)])
+    creado = MarcoPrincipal(raiz, _secciones_falsas(), hoy=lambda: next(fechas))
+    try:
+        assert creado.etiqueta_nombre.cget("text") == "Turnos"
+        assert creado.etiqueta_fecha.cget("text") == "03/12/2026"
+        # Cambió el día (la app quedó abierta después de medianoche).
+        creado.mostrar(2)
+        assert creado.etiqueta_nombre.cget("text") == "Médicos"
+        assert creado.etiqueta_fecha.cget("text") == "04/12/2026"
+        # El atajo de la sección activa no cambia de sección, pero sí toma la fecha.
+        creado.mostrar(2)
+        assert creado.etiqueta_nombre.cget("text") == "Médicos"
+        assert creado.etiqueta_fecha.cget("text") == "05/12/2026"
+    finally:
+        creado.destroy()

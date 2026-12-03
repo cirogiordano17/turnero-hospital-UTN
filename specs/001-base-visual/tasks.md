@@ -62,11 +62,18 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md`. Orden de dependencia; una tarea p
     - Se mantienen `TButton padding=6` y `TLabel padding=4` del tema anterior, para no mover las pantallas antes de T6 a T9.
     - El botón deshabilitado sale con fondo #F2F4F5 y texto muy claro (valores de ttkbootstrap, fuera de la paleta). Revisarlo en T7 o en la spec 002.
 
-- [ ] **T5. Barra lateral, encabezado y atajos.** RF-1 a RF-7, RF-9, RNF-2
+- [x] **T5. Barra lateral, encabezado y atajos.** RF-1 a RF-7, RF-9, RNF-2
   - Primero los tests de `tests/test_ventana_principal.py` (los que necesitan pantalla se saltean sin ella).
   - Después `MarcoPrincipal` y `texto_fecha` en `main_window.py`, y `run_app` armado con las cinco vistas reales. Los botones de la barra lateral usan `Lateral.TButton`/`LateralActiva.TButton`, con el indicador de foco blanco.
   - Se reusa el fixture de T4: una sola ventana raíz por módulo, con `aplicar_tema` (que no vuelve a registrar el tema si ya existe).
   - Hecho cuando: pasan `test_texto_fecha`, `test_orden_y_seccion_inicial`, `test_clic_marca_activa`, `test_atajos`, `test_atajo_no_escribe`, `test_no_reconstruye` y `test_encabezado_y_fecha` (en el equipo de desarrollo, con pantalla, ninguno salteado). Además, en la app real Alt+1 a Alt+5 cambian de sección y, al volver a Turnos, el filtro elegido sigue igual.
+  - Resultado (2026-12-03): 7 tests nuevos en `tests/test_ventana_principal.py` (primero en rojo: `ImportError` de `MarcoPrincipal`); `MarcoPrincipal`, `texto_fecha` y `SECCIONES` en `main_window.py`, y `run_app` sin pestañas. En `theme.py` se suman `Lateral.TFrame`, `EncabezadoTitulo.TLabel`, `EncabezadoFecha.TLabel` y el margen de los botones laterales. Las vistas no se tocaron. Tests 163/163, ninguno salteado. En la app real (contra `hospital_db`, con teclas y clics reales mandados a la ventana al frente): Alt+1 a Alt+5 cambian de sección y el encabezado; el filtro Todos/Todos de Turnos sigue igual al volver; con "gom" escrito en la búsqueda de Pacientes y el foco en el campo, Alt+3, Alt+4 y Alt+2 no escriben nada; con el foco en la tabla, Alt+5 también funciona. Foco blanco punteado visible en un botón lateral activo e inactivo. Sin tracebacks.
+  - Decisión: las cinco vistas se construyen al abrir en la misma celda de una grilla y la activa se trae adelante con `tkraise`; los atajos se atan a la ventana principal (`bind` con `add="+"`) y `MarcoPrincipal.destroy` los saca. Descartadas: construir cada vista la primera vez que se visita (cambia cuándo aparece un error de base, RF-20) y `bind_all` (cambiaría de sección con el foco en un diálogo).
+  - Fuera del plan:
+    - `mostrar` siempre vuelve a tomar la fecha, también si se pide la sección activa (caso límite de medianoche); el resto no se toca.
+    - Los tests simulan el atajo con `keysym` y `keycode`, porque sin el código de tecla el evento no lleva carácter y el test de RF-4 pasaría aunque se escribiera. `test_atajo_no_escribe` muestra la ventana mientras dura: oculta, Tk no le da el foco a nadie y el campo no recibe teclas. El test comprueba primero que la tecla sin Alt sí escribe.
+    - El campo de texto de ttk ya ignora Alt+tecla; el "break" del atajo queda como respaldo.
+    - Sigue para T6: la ventana abre en 1100×650 (con la escala 150 % del equipo se pasa por debajo de la barra de tareas), la tabla de Turnos fuera de su recuadro y el título "Reportes" repetido dentro de la sección.
 
 - [ ] **T6. Ventana maximizada, tamaño mínimo, tabla de Turnos y título de Reportes.** RF-8, RF-16, RF-17, RF-18, RF-19
   - `tamano_minimo` y `run_app` (maximizada y mínimo).

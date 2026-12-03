@@ -100,11 +100,30 @@ def _aplicar_estilos_propios(estilo):
         focuscolor=PALETA["blanco"],
         anchor="w",
     )
+    # Margen interno de los botones de la barra lateral, para que cada
+    # sección ocupe una franja cómoda de clic.
+    for nombre_estilo in ("Lateral.TButton", "LateralActiva.TButton"):
+        estilo.configure(nombre_estilo, padding=(18, 10), borderwidth=0)
+    estilo.configure("Lateral.TFrame", background=PALETA["barra_lateral"])
+
+    # Encabezado: nombre de la sección activa y fecha de hoy.
     estilo.configure("Encabezado.TFrame", background=PALETA["encabezado"])
     estilo.configure(
         "Encabezado.TLabel",
         background=PALETA["encabezado"],
         foreground=PALETA["texto"],
+    )
+    estilo.configure(
+        "EncabezadoTitulo.TLabel",
+        background=PALETA["encabezado"],
+        foreground=PALETA["texto"],
+        font=FUENTES["titulo_encabezado"],
+    )
+    estilo.configure(
+        "EncabezadoFecha.TLabel",
+        background=PALETA["encabezado"],
+        foreground=PALETA["texto_secundario"],
+        font=FUENTES["texto"],
     )
 
 
