@@ -1,0 +1,124 @@
+# Tareas 002 — Tablas y acciones
+Spec: `spec.md` (aprobada) · Plan: `plan.md` (aprobado el 2026-12-04). Orden de dependencia; una tarea por sesión, implementada con los tests primero. Al cerrar cada una: `python -m pytest tests/ -q` en verde, tarea marcada y 2-3 líneas en `MEMORY.md`.
+
+Desde T3, la app con el código nuevo se prueba contra la base descartable `turnero-mysql` (`DB_PORT=3307`) con la migración aplicada. `hospital_db` recibe la migración recién en T10 (plan, "Decididas por el usuario", punto 1). Los pasos a mano usan clics y teclas reales; el equipo de desarrollo está a escala 150 % (la app ve 1280×720 por `high_dpi=False`).
+
+- [ ] **T1. Regla de "turno con acciones" y hora del cambio en `Turno`.** RF-6, RF-9
+  - Primero `test_entities.py::test_turno_con_acciones` y `test_entities.py::test_cancelar_con_ahora`, que fallan.
+  - Después, en `entities/turno.py`: función `turno_con_acciones(estado, fecha, hoy)` (plan, diseño 2) y el parámetro `ahora` en `cancelar`, `marcar_inasistencia` y `_registrar_cambio`, que llega a `CambioEstado`.
+  - Hecho cuando: pasan los dos tests nuevos (Programado de hoy y futuro → sí; Programado pasado, Atendido, Cancelado, Inasistencia → no; fecha `None` y Programado → sí; `cambios[-1]` guarda el `ahora` dado y sin `ahora` funciona como hoy), los tests existentes de `Turno` siguen pasando y no cambió nada fuera de `entities/`.
+
+- [ ] **T2. Cancelar turno y No asistió por las reglas del turno, con registro en `cambio_estado`.** RF-9
+  - Primero se actualizan los tests de cancelar e inasistencia de `test_gestor_turno.py` (los casos de la tabla de tests del plan), que fallan.
+  - Después:
+    - `Database.ejecutar_en_transaccion(pasos)` (`False` si un paso no cambia filas, `None` si hay error de MySQL; en los dos casos deshace todo);
+    - `TurnoDAO.cambiar_estado_con_registro`, que reemplaza a `cambiar_estado`;
+    - `GestorTurno.cancelar_turno(id, ahora)`, `registrar_inasistencia(id, ahora)`, `_cambiar_estado` y `_a_hora` (diseño 2);
+    - `TurnoController.cancelar_turno` y `registrar_inasistencia` con `datetime.now()`; sale `cambiar_estado_turno`.
+  - `turnos_view.py` solo cambia las dos llamadas a `cambiar_estado_turno` (hoy en `:217` y `:236`) por los métodos nuevos, con los mismos textos. Ver aviso y recarga de RF-9 en T8.
+  - Hecho cuando:
+    - pasan los tests de `test_gestor_turno.py`: Programado → `cambiar_estado_con_registro(1, "Programado", "Cancelado", ahora)` (y con "Inasistencia"); Atendido o Libre → `EstadoInvalidoError` sin llamar al DAO; DAO `False` → `EstadoInvalidoError`; `None` → `RuntimeError`; hora como `timedelta` → no falla;
+    - ningún `.py` usa `cambiar_estado(` ni `cambiar_estado_turno` (búsqueda en el repo);
+    - a mano, contra `turnero-mysql` (sin migración todavía, no hace falta): se cancela un turno Programado y se marca otro como inasistencia desde la tabla de Turnos; en la base cada turno cambió de estado y hay una fila nueva en `cambio_estado` con el estado anterior y el nuevo.
+
+- [ ] **T3. Columna `activo` en especialidades, migración y reglas de `GestorEspecialidad`.** RF-24, RF-25, RF-28, RF-29, RF-30
+  - Primero `tests/test_gestor_especialidad.py` (casos de la tabla de tests del plan), que falla.
+  - Después:
+    - `data/sql/create.sql` (columna e índice `activo`) y `data/sql/migrations/001_especialidad_activo.sql` (texto del plan);
+    - `EspecialidadDAO`: `listar_activas` (reemplaza a `listar_todas`), `buscar_por_id` con `activo`, `buscar_por_nombre`, `insertar(id, nombre, descripcion)`, `contar_medicos_activos`, `dar_de_baja`; sale `eliminar`;
+    - `GestorEspecialidad`: `crear_especialidad(id, …)`, `modificar_especialidad`, `dar_de_baja`, `listar_activas` (diseño 5); sale `eliminar_especialidad`.
+  - Correr la migración en `turnero-mysql`.
+  - Hecho cuando:
+    - pasa `test_gestor_especialidad.py`: alta con ID activo, ID dado de baja, nombre dado de baja y alta correcta; modificación con nombre de otra dada de baja, con su propio nombre y sobre una inexistente o dada de baja; baja con 2 médicos activos → `ValidacionError` con el texto exacto de la spec, con 0 → `dar_de_baja(id)`; `EspecialidadDAO` sin `eliminar`;
+    - `test_esquema.py` sigue pasando;
+    - en `turnero-mysql`: antes y después de la migración, la cantidad de especialidades es la misma y todas quedan con `activo = 1` (RF-29); correrla no borró ningún dato.
+
+- [ ] **T4. Pantalla de Especialidades sin SQL y baja lógica.** RF-24, RF-25, RF-28, RF-30, RNF-3
+  - `EspecialidadesController` delega en `GestorEspecialidad` (como `medicos_controller.py`), con las validaciones y la traducción de errores del plan; deja de importar `data/database.py`; `eliminar` pasa a `dar_de_baja`.
+  - En `especialidades_view.py`, la parte "Eliminar" de la columna Acciones (que se va en T9) llama a `_dar_de_baja_especialidad`, con la confirmación y los textos de la tabla "Textos" de la spec.
+  - Primero, `tests/test_sin_borrado_especialidad.py` con la parte de RF-30 (ningún `DELETE FROM Especialidad` en los `.py`) y la de la estructura (`activo` en `create.sql`, migración con `SET NAMES utf8mb4;` que agrega `activo`).
+  - Hecho cuando:
+    - pasa `test_sin_borrado_especialidad.py` (esas partes) y los tests están en verde;
+    - a mano, contra `turnero-mysql`: dar de baja una especialidad sin médicos activos muestra "✓ Especialidad '<nombre>' dada de baja correctamente", desaparece de la tabla y en la base sigue con `activo = 0`; con un médico activo se rechaza con "No se puede dar de baja. Hay 1 médico(s) activo(s) asignado(s)"; con solo médicos dados de baja se acepta; crear con el ID o el nombre de la dada de baja muestra el aviso de la spec; alta y modificación normales funcionan como antes.
+
+- [ ] **T5. Listas de especialidades solo con las activas.** RF-26, RF-27, RNF-3
+  - Primero: `test_gestor_medico.py::test_listar_especialidades_activas`, `test_ventana_principal.py::test_al_mostrar` y la parte de RNF-3 de `test_sin_borrado_especialidad.py` (ningún archivo de `frontend/` con `FROM`, `INTO` o `UPDATE` seguidos de `Especialidad`), que fallan.
+  - Después:
+    - `GestorMedico.listar_especialidades_activas` y `MedicosController.listar_especialidades_activas` (claves `id`, `nombre`, `descripcion`);
+    - `TurnoDAO.listar_especialidades` con `descripcion` y `WHERE activo = 1`;
+    - `crear_medico_dialog.py` y `programar_turno_dialog.py` piden la lista a su controlador (sin SQL; el resto de las consultas de Programar no se toca);
+    - `medicos_view._cargar_especialidades` por el controlador, con la vuelta a "Todas", y `al_mostrar()`;
+    - `MarcoPrincipal.mostrar` llama a `al_mostrar()` si la vista lo tiene.
+  - Hecho cuando:
+    - pasan los tres tests nuevos y los tests están en verde;
+    - a mano, contra `turnero-mysql`: con el filtro de Médicos puesto en una especialidad, se la da de baja en Especialidades, se vuelve con Alt+3 y el filtro está en "Todas" sin esa opción; no aparece en Crear médico ni en Programar turno; un turno que ya tenía esa especialidad sigue mostrando su nombre en Turnos y conserva sus acciones (RF-27).
+
+- [ ] **T6. Colores por estado en la paleta y estilo de tabla de Turnos.** RF-3, RF-18, RF-19, RF-20
+  - Primero: `test_paleta.py::test_pares_estado_turno` (nuevo), `test_paleta.py::test_paleta_valores_de_la_spec` (actualizado), `test_ventana_principal.py::test_boton_deshabilitado_con_paleta` ampliado a `danger.TButton` y un test con pantalla de `Estados.Treeview` (sin `selected` en el color de texto, con el borde de foco y la altura de fila del estilo base), que fallan.
+  - Después:
+    - `paleta.py`: cuatro colores de estado, `COLORES_ESTADO_TURNO`, `PARES_ESTADO_TURNO`; el comentario de `COLORES_HORARIO_PROVISORIOS` pasa a "spec 005";
+    - `theme.py`: `Estados.Treeview`, `activar_colores_por_estado(tabla)` y `etiqueta_estado(estado)` (diseño 3). Si el estilo derivado no hereda el foco o la altura, se copian (riesgo del plan).
+  - Hecho cuando: los 12 pares dan ≥ 4,5:1 y son los de la spec, `test_fijados.py` sigue pasando, `PARES_TEXTO_FONDO` sigue con 12 pares, los tests están en verde y `etiqueta_estado("Otro")` devuelve `None`. Todavía ninguna pantalla usa el estilo nuevo (lo usa T8).
+
+- [ ] **T7. `TablaConAcciones`: barra, habilitación, teclado, selección y foco.** RF-3, RF-5, RF-7, RF-8, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-17
+  - Primero `tests/test_tabla_acciones.py` (casos de la tabla de tests del plan, con una tabla y acciones falsas, una sola ventana raíz y `focus_force()` para las teclas), que falla.
+  - Después `frontend/widgets/tabla_acciones.py` (diseño 1). Ninguna vista lo usa todavía.
+  - Hecho cuando pasa `test_tabla_acciones.py`, ninguno salteado en el equipo de desarrollo, y los tests están en verde. Comprueba:
+    - sin fila elegida, todo deshabilitado; al elegir una, se habilitan las disponibles; con `disponible` en falso, solo esa queda deshabilitada;
+    - estilos `primary.TButton`, `danger.TButton` y `TButton`;
+    - `selectmode == "browse"` y una sola fila elegida;
+    - `<Down>` cambia la fila y los botones;
+    - Enter y Enter numérico → principal; Supr y Supr numérico → baja; con el botón deshabilitado no pasa nada;
+    - el foco vuelve a la tabla después de la acción;
+    - recargar con la fila en otra posición la deja elegida y a la vista; sin la fila, nada elegido, botones deshabilitados y foco en la tabla.
+
+- [ ] **T8. Turnos: barra de acciones, colores por estado y filtros en una fila.** RF-1, RF-2, RF-4, RF-6, RF-9, RF-11, RF-12, RF-18, RF-21, RF-23
+  - Primero, la parte de Turnos de `tests/test_vistas_secciones.py` (vista real con controlador falso y `hoy` fijo), que falla.
+  - Después `turnos_view.py`:
+    - sin columna Acciones ni `_on_tree_click`;
+    - `TablaConAcciones` con Atender / Cancelar turno / No asistió y la disponibilidad por `turno_con_acciones`;
+    - `activar_colores_por_estado` y etiqueta por estado en cada fila;
+    - listas "Fecha:" y "Estado:" de solo lectura en la fila de Programar y Refrescar;
+    - aviso de error y recarga cuando Cancelar o No asistió fallan (RF-9).
+  - Hecho cuando:
+    - pasa la parte de Turnos del test: botones y orden, columnas sin "Acciones", un clic no dispara acciones, habilitación con un turno de cada estado y uno pasado, Enter y Supr, error de Cancelar → `showerror` y recarga, etiquetas de color (estado desconocido sin etiqueta), filtros que arrancan en Hoy/Programados y piden el par de valores correcto;
+    - los tests están en verde;
+    - a mano, contra `turnero-mysql` con turnos futuros generados:
+      - Tab llega a los botones habilitados y la barra espaciadora los activa;
+      - Enter abre Atender y, al cerrarlo, el foco vuelve a la tabla; Supr y "No" dejan la fila elegida;
+      - cancelar con el filtro "Programados" deja la tabla sin fila elegida;
+      - color del texto leído en una fila normal, una elegida y una bajo el mouse;
+      - cada combinación de filtros muestra los mismos turnos que antes;
+      - la fila de filtros, la barra y todas las columnas se ven completas en 1100×640 y en la ventana maximizada del equipo (150 %).
+
+- [ ] **T9. Pacientes, Médicos y Especialidades: barra de acciones y búsqueda en una fila.** RF-1, RF-2, RF-4, RF-7, RF-11, RF-12, RF-22, RF-23
+  - Primero, la parte de estas tres vistas de `tests/test_vistas_secciones.py`, que falla.
+  - Después, en las tres vistas:
+    - sin columna Acciones ni `_on_tree_click`;
+    - `TablaConAcciones` con las acciones de RF-1 y las funciones de hoy;
+    - la búsqueda (y en Médicos el filtro por especialidad y "↻ Todas") en el recuadro de Crear y Refrescar, sin su `LabelFrame`;
+    - en Médicos, el contador a la derecha de la barra.
+  - Medir con `winfo_reqwidth()` cada fila en 1100×640 y achicar en el orden del plan (diseño 4) solo si no entra; revisar la altura de cada tabla para 1366×768.
+  - Hecho cuando:
+    - pasa la parte de estas vistas del test: botones y orden, columnas sin "Acciones", un clic no dispara acciones, Enter y Supr llaman al diálogo o a la confirmación de cada sección, búsqueda en el mismo recuadro que Crear, `al_mostrar` de Médicos vuelve a "Todas";
+    - los tests están en verde;
+    - a mano, contra `turnero-mysql`: Modificar, Historial (también un paciente sin historial) y Dar de baja en las tres secciones, con el botón y con el teclado, con los mismos diálogos y mensajes de antes; modificar un paciente deja la misma fila elegida; Tab recorre la barra; buscar, Limpiar, el filtro de Médicos y Refrescar funcionan como antes; fila y barra completas en 1100×640 y en la ventana maximizada del equipo (150 %).
+
+- [ ] **T10. Cierre: migración en `hospital_db`, recorrido completo y documentación.** RF-23, RF-29, RF-30, RF-31
+  - Correr la migración en `hospital_db` (permiso dado), contando las especialidades activas antes y después.
+  - Recorrido de RF-31 contra `turnero-mysql`: programar, atender con receta, cancelar y marcar inasistencia; alta, modificación y baja de paciente, médico y especialidad; historial; Alt+1 a Alt+5.
+  - RF-23 en los tres casos (1100×640 al 100 %, maximizada en 1366×768 al 100 % y maximizada en el equipo al 150 %), con una captura por sección en cada caso.
+  - RF-30: búsqueda de borrados sobre especialidades en el código y revisión de `create.sql`.
+  - Documentación:
+    - `docs/domain.md`: baja de especialidades (sin médicos activos) y cancelar/inasistencia manual registrados en `cambio_estado`;
+    - `docs/constitution.md`: principio 9 con las especialidades;
+    - `docs/architecture.md`: deuda 2 (de 7 a 5 archivos), `data/database.py` usada por 5 pantallas, `widgets/tabla_acciones.py`, y deuda nueva: Programar, Atender y la inasistencia automática no escriben en `cambio_estado`;
+    - `docs/glosario.md`: "Transacción", "Migración (de base de datos)" y "Baja lógica" con su archivo;
+    - `specs/001-base-visual/spec.md` y `plan.md`: "spec 002" → "spec 005" para los colores de horario;
+    - `docs/historial/AAAA-MM-DD-tablas-acciones.md`.
+  - Hecho cuando:
+    - en `hospital_db` la cantidad de especialidades activas es la misma antes y después de la migración, y la app abre contra ella con las especialidades en las listas;
+    - el recorrido no muestra diferencias de comportamiento ni tracebacks;
+    - las 12 capturas muestran todo sin cortes ni desplazamiento a los costados;
+    - la búsqueda no encuentra ningún borrado de especialidades;
+    - los tests están en verde y la spec puede pasar a "implementada".
