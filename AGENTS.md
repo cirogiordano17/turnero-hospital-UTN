@@ -3,7 +3,7 @@
 Aplicación de escritorio para gestionar los turnos de una clínica: médicos, pacientes, especialidades, agendas, turnos, atención con historial clínico y recetas en PDF, recordatorios por email y reportes con gráficos. Trabajo práctico grupal de la UTN-FRC.
 
 ## Stack y estructura
-- Python 3.13 + Tkinter con ttkbootstrap 2.2.7 (tema "clinica_serena"; tkcalendar sigue en el filtro de fechas hasta la T9 de la spec 001), MySQL 8 en Docker, `mysql-connector-python` sin ORM, reportlab (PDF), matplotlib (gráficos), smtplib (email), pytest.
+- Python 3.13 + Tkinter con ttkbootstrap 2.2.7 (tema "clinica_serena", también el selector de fecha), MySQL 8 en Docker, `mysql-connector-python` sin ORM, reportlab (PDF), matplotlib (gráficos), smtplib (email), pytest.
 - Sin dependencias nuevas sin un ADR que las justifique (`docs/decisions/`).
 - Capas (Entity-Control-Boundary):
   - `entities/`: clases del dominio y sus estados. Sin SQL, sin Tkinter, sin `print`.

@@ -15,10 +15,6 @@ ventanas, así no confunde comentarios con código.
 La excepción de RF-10 (colores de libre y ocupado de Programar turno) no
 choca con el test: esos colores se toman de
 `paleta.COLORES_HORARIO_PROVISORIOS`, que está en `frontend/styles/`.
-
-Mientras se limpian las pantallas, los archivos que todavía fallan están en
-`PENDIENTES` y se marcan como "falla esperada" estricta: si un archivo de la
-lista queda limpio, el test avisa para sacarlo de la lista.
 """
 import ast
 import re
@@ -28,15 +24,6 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
 FRONTEND = RAIZ / "frontend"
-
-# Archivos que todavía tienen colores o fuentes fijados. Se limpian en la
-# tarea T9 (diálogos de reportes).
-PENDIENTES = {
-    "frontend/dialogs/filtro_fechas_dialog.py",
-    "frontend/dialogs/ventana_reporte_dialog.py",
-    "frontend/dialogs/ventana_tabla_especialidades.py",
-    "frontend/dialogs/ventana_tabla_turnos_medico.py",
-}
 
 # Argumentos que reciben un color en Tkinter, ttk y ttkbootstrap.
 ARGUMENTOS_DE_COLOR = {
@@ -134,28 +121,12 @@ def _archivos_del_frontend():
     return archivos
 
 
-def _casos():
-    casos = []
-    for archivo in _archivos_del_frontend():
-        marcas = []
-        if archivo in PENDIENTES:
-            marcas.append(pytest.mark.xfail(strict=True, reason="pendiente de limpiar (T9)"))
-        casos.append(pytest.param(archivo, marks=marcas, id=archivo))
-    return casos
-
-
-@pytest.mark.parametrize("archivo", _casos())
+@pytest.mark.parametrize("archivo", _archivos_del_frontend())
 def test_sin_colores_ni_fuentes_fijados(archivo):
     """RF-10, RF-11, RF-14: el archivo toma colores y fuentes de frontend/styles/."""
     codigo = (RAIZ / archivo).read_text(encoding="utf-8")
     problemas = buscar_fijados(codigo)
     assert not problemas, f"{archivo}:\n" + "\n".join(problemas)
-
-
-def test_pendientes_existen():
-    """Cada archivo de PENDIENTES existe (evita nombres viejos en la lista)."""
-    existentes = set(_archivos_del_frontend())
-    assert PENDIENTES <= existentes, PENDIENTES - existentes
 
 
 @pytest.mark.parametrize("codigo", [

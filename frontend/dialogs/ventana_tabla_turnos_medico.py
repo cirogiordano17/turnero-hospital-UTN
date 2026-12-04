@@ -1,18 +1,24 @@
 import tkinter as tk
 from tkinter import ttk
 
+from frontend.styles.paleta import FUENTES, PALETA
+from frontend.styles.theme import activar_fila_bajo_mouse
+
 
 class VentanaTablaTurnosMedico(tk.Toplevel):
     def __init__(self, parent, datos, fecha_inicio, fecha_fin):
         super().__init__(parent)
         self.title("Listado de turnos por médico")
         self.geometry("1200x600")
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.configure(background=PALETA["fondo"])
 
         # Título
         titulo = ttk.Label(
             self,
             text=f"Listado de turnos por médico — {fecha_inicio} a {fecha_fin}",
-            font=("Arial", 15, "bold")
+            font=FUENTES["titulo_recuadro"]
         )
         titulo.pack(pady=15)
 
@@ -44,6 +50,7 @@ class VentanaTablaTurnosMedico(tk.Toplevel):
 
         tree.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
+        activar_fila_bajo_mouse(tree)
 
         # Cargar datos y calcular totales
         total_turnos = 0
@@ -87,7 +94,7 @@ class VentanaTablaTurnosMedico(tk.Toplevel):
         ttk.Label(
             footer,
             text=texto_totales,
-            font=("Arial", 10, "bold")
+            font=FUENTES["etiqueta"]
         ).pack(side="left")
 
         # Botón cerrar

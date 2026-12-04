@@ -1,16 +1,22 @@
 import tkinter as tk
 from tkinter import ttk
 
+from frontend.styles.paleta import FUENTES, PALETA
+from frontend.styles.theme import activar_fila_bajo_mouse
+
 class VentanaTablaEspecialidades(tk.Toplevel):
     def __init__(self, parent, datos, fecha_inicio, fecha_fin):
         super().__init__(parent)
         self.title("Turnos por especialidad")
         self.geometry("1000x550")
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.configure(background=PALETA["fondo"])
 
         titulo = ttk.Label(
             self,
             text=f"Cantidad de turnos por especialidad – {fecha_inicio} a {fecha_fin}",
-            font=("Arial", 15, "bold")
+            font=FUENTES["titulo_recuadro"]
         )
         titulo.pack(pady=15)
 
@@ -34,3 +40,4 @@ class VentanaTablaEspecialidades(tk.Toplevel):
             ))
 
         tree.pack(fill="both", expand=True)
+        activar_fila_bajo_mouse(tree)
