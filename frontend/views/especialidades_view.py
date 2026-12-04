@@ -108,7 +108,7 @@ class EspecialidadesView(ttk.Frame):
                 e["id"],
                 e["nombre"],
                 e["descripcion"],
-                "✏️ Modificar | 🗑️ Eliminar"
+                "✏️ Modificar | 🗑️ Dar de baja"
             ))
     
     def _on_tree_click(self, event):
@@ -137,7 +137,7 @@ class EspecialidadesView(ttk.Frame):
                 nombre = valores[1]
                 descripcion = valores[2]
                 
-                # Determinar si se clickeó en "Modificar" o "Eliminar"
+                # Determinar si se clickeó en "Modificar" o "Dar de baja"
                 acciones_col_width = self.tree.column("acciones", "width")
                 acciones_col_x = col_x
                 
@@ -156,25 +156,25 @@ class EspecialidadesView(ttk.Frame):
                     self.winfo_toplevel().wait_window(dialog.window)
                     self._refresh()
                 else:
-                    # Eliminar
-                    self._eliminar_especialidad(id_especialidad, nombre)
+                    # Dar de baja
+                    self._dar_de_baja_especialidad(id_especialidad, nombre)
         
         except Exception as e:
             print(f"[ERROR] Error en click: {str(e)}")
             import traceback
             traceback.print_exc()
     
-    def _eliminar_especialidad(self, id_especialidad, nombre):
-        """Elimina una especialidad"""
+    def _dar_de_baja_especialidad(self, id_especialidad, nombre):
+        """Da de baja la especialidad (queda en la base como inactiva), con confirmación."""
         respuesta = messagebox.askyesno(
             "Confirmar",
-            f"¿Deseas eliminar la especialidad '{nombre}'?"
+            f"¿Deseas dar de baja la especialidad '{nombre}'?"
         )
         
         if respuesta:
-            ok, msg = self.ctrl.eliminar(id_especialidad)
+            ok, msg = self.ctrl.dar_de_baja(id_especialidad)
             if ok:
-                messagebox.showinfo("Éxito", f"✓ Especialidad '{nombre}' eliminada correctamente")
+                messagebox.showinfo("Éxito", f"✓ Especialidad '{nombre}' dada de baja correctamente")
                 self._refresh()
             else:
                 messagebox.showerror("Error", msg)

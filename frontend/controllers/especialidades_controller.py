@@ -1,150 +1,74 @@
-import sys, os
-from typing import List, Dict, Tuple
+"""Boundary (UI) — Adaptador delgado entre la vista de Especialidades y GestorEspecialidad.
 
-BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-if BASE not in sys.path:
-    sys.path.insert(0, BASE)
+Las reglas (IDs y nombres repetidos, baja solo sin médicos activos) están
+en el gestor; acá solo se convierten los datos de la pantalla y se pasan
+los errores a texto, porque la pantalla espera (ok, mensaje).
+"""
+from __future__ import annotations
+import logging
 
-from data.database import Database
+from boundary.persistence.database import Database
+from boundary.persistence.especialidad_dao import EspecialidadDAO
+from control.gestor_especialidad import GestorEspecialidad
+from entities.exceptions import EntidadNoEncontradaError, DuplicadoError, ValidacionError
+
+logger = logging.getLogger(__name__)
+
+# Errores de negocio cuyo texto ya está escrito para mostrarse tal cual.
+_ERRORES_DE_NEGOCIO = (DuplicadoError, ValidacionError, EntidadNoEncontradaError)
+
+
+def _build_gestor() -> GestorEspecialidad:
+    return GestorEspecialidad(EspecialidadDAO(Database()))
 
 
 class EspecialidadesController:
-    def __init__(self):
-        pass
+    """Boundary (UI) — Delega en GestorEspecialidad. Sin lógica de negocio."""
 
-    def crear(self, id_especialidad, nombre, descripcion):
-        """Crea una nueva especialidad"""
+    def __init__(self) -> None:
+        self._gestor = _build_gestor()
+
+    def crear(self, id_especialidad, nombre, descripcion) -> tuple[bool, str]:
+        """Crea una especialidad con el ID cargado a mano."""
         if not id_especialidad or not nombre or not descripcion:
             return False, "Faltan datos obligatorios"
-        
         try:
             id_int = int(id_especialidad)
         except ValueError:
             return False, "El ID debe ser un número"
-        
-        db = Database()
-        if not db.conectar():
-            return False, "No se pudo conectar a la BD"
-        
-        try:
-            # Verificar que no exista una especialidad con el mismo ID
-            query_check = "SELECT id_especialidad FROM Especialidad WHERE id_especialidad = %s"
-            existe = db.obtener_registro(query_check, (id_int,))
-            
-            if existe:
-                db.desconectar()
-                return False, f"Ya existe una especialidad con ID {id_int}"
-            
-            # Insertar
-            query = """
-            INSERT INTO Especialidad (id_especialidad, nombre, descripcion)
-            VALUES (%s, %s, %s)
-            """
-            
-            resultado = db.ejecutar_consulta(query, (id_int, nombre, descripcion))
-            db.desconectar()
-            
-            if resultado is not None and resultado > 0:
-                return True, "Especialidad creada exitosamente"
-            else:
-                return False, "No se pudo crear la especialidad"
-        
-        except Exception as e:
-            db.desconectar()
-            return False, f"Error: {str(e)}"
+        return self._hacer(lambda: self._gestor.crear_especialidad(id_int, nombre, descripcion),
+                           "Especialidad creada exitosamente")
 
-    def modificar(self, id_especialidad, nombre, descripcion):
-        """Modifica una especialidad"""
-        db = Database()
-        if not db.conectar():
-            return False, "No se pudo conectar a la BD"
-        
-        try:
-            # Verificar que existe
-            query_check = "SELECT id_especialidad FROM Especialidad WHERE id_especialidad = %s"
-            existe = db.obtener_registro(query_check, (int(id_especialidad),))
-            
-            if not existe:
-                db.desconectar()
-                return False, f"No se encontró especialidad con ID {id_especialidad}"
-            
-            # Actualizar
-            query = """
-            UPDATE Especialidad 
-            SET nombre = %s, descripcion = %s
-            WHERE id_especialidad = %s
-            """
-            
-            resultado = db.ejecutar_consulta(query, (nombre, descripcion, int(id_especialidad)))
-            db.desconectar()
-            
-            if resultado is not None and resultado > 0:
-                return True, "Especialidad modificada exitosamente"
-            else:
-                return False, "No se pudo modificar la especialidad"
-        
-        except Exception as e:
-            db.desconectar()
-            return False, f"Error: {str(e)}"
+    def modificar(self, id_especialidad, nombre, descripcion) -> tuple[bool, str]:
+        """Cambia nombre y descripción de una especialidad activa."""
+        return self._hacer(
+            lambda: self._gestor.modificar_especialidad(int(id_especialidad), nombre, descripcion),
+            "Especialidad modificada exitosamente")
 
-    def eliminar(self, id_especialidad):
-        """Elimina una especialidad"""
-        db = Database()
-        if not db.conectar():
-            return False, "No se pudo conectar a la BD"
-        
-        try:
-            # Verificar que existe
-            query_check = "SELECT id_especialidad FROM Especialidad WHERE id_especialidad = %s"
-            existe = db.obtener_registro(query_check, (int(id_especialidad),))
-            
-            if not existe:
-                db.desconectar()
-                return False, f"No se encontró especialidad con ID {id_especialidad}"
-            
-            # Verificar si tiene médicos asignados
-            query_medicos = "SELECT COUNT(*) as total FROM Medico_especialidad WHERE id_especialidad = %s"
-            resultado_medicos = db.obtener_registro(query_medicos, (int(id_especialidad),))
-            
-            if resultado_medicos and resultado_medicos['total'] > 0:
-                db.desconectar()
-                return False, f"No se puede eliminar. Hay {resultado_medicos['total']} médico(s) asignado(s)"
-            
-            # Eliminar
-            query = "DELETE FROM Especialidad WHERE id_especialidad = %s"
-            resultado = db.ejecutar_consulta(query, (int(id_especialidad),))
-            db.desconectar()
-            
-            if resultado is not None and resultado > 0:
-                return True, "Especialidad eliminada exitosamente"
-            else:
-                return False, "No se pudo eliminar la especialidad"
-        
-        except Exception as e:
-            db.desconectar()
-            return False, f"Error: {str(e)}"
+    def dar_de_baja(self, id_especialidad) -> tuple[bool, str]:
+        """Marca la especialidad como inactiva; no la borra de la base."""
+        return self._hacer(lambda: self._gestor.dar_de_baja(int(id_especialidad)),
+                           "Especialidad dada de baja")
 
-    def listar(self) -> List[Dict]:
-        """Lista todas las especialidades de la BD"""
-        db = Database()
-        if not db.conectar():
+    def listar(self) -> list[dict]:
+        """Especialidades activas, con las claves que usa la tabla."""
+        try:
+            filas = self._gestor.listar_activas()
+        except Exception as e:
+            # Como antes: si la base falla, la tabla queda vacía en lugar de romper la pantalla.
+            logger.error("Error al listar especialidades: %s", e)
             return []
-        
+        return [{"id": f["id_especialidad"], "nombre": f["nombre"],
+                 "descripcion": f["descripcion"]} for f in filas]
+
+    @staticmethod
+    def _hacer(accion, texto_exito: str) -> tuple[bool, str]:
+        """Corre la acción del gestor y devuelve (ok, mensaje) para la pantalla."""
         try:
-            query = "SELECT id_especialidad, nombre, descripcion FROM Especialidad ORDER BY nombre"
-            especialidades = db.obtener_registros(query)
-            db.desconectar()
-            
-            res = []
-            if especialidades:
-                for e in especialidades:
-                    res.append({
-                        "id": e["id_especialidad"],
-                        "nombre": e["nombre"],
-                        "descripcion": e["descripcion"]
-                    })
-            return res
+            accion()
+            return True, texto_exito
+        except (*_ERRORES_DE_NEGOCIO, RuntimeError) as e:
+            # RuntimeError trae el texto de una falla de la base ("No se pudo ...").
+            return False, str(e)
         except Exception as e:
-            print(f"[ERROR] Error al listar especialidades: {str(e)}")
-            db.desconectar()
-            return []
+            return False, f"Error: {e}"
