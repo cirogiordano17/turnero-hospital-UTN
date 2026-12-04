@@ -9,6 +9,9 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
 from data.database import Database
+import ttkbootstrap as tb
+
+from frontend.styles.paleta import FUENTES, PALETA
 from frontend.widgets.scrollable_frame import ScrollableFrame
 
 
@@ -22,17 +25,20 @@ class CrearMedicoDialog:
         self.window.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
         self.window.resizable(True, True)
         self.window.minsize(480, 420)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
 
         container = ttk.Frame(self.window, padding=20)
         container.pack(fill="both", expand=True)
 
-        ttk.Label(container, text="Registrar Nuevo Médico", font=("Arial", 14, "bold")).pack(pady=(0, 10))
+        ttk.Label(container, text="Registrar Nuevo Médico", font=FUENTES["titulo_recuadro"]).pack(pady=(0, 10))
 
         btn_frame = ttk.Frame(container)
         btn_frame.pack(fill="x", side="bottom", pady=(10, 0))
         ttk.Frame(btn_frame).pack(side="left", expand=True)
         ttk.Button(btn_frame, text="Cancelar", command=self.window.destroy, width=12).pack(side="left", padx=5)
-        ttk.Button(btn_frame, text="✓ Crear", command=self._crear_medico, width=12).pack(side="left", padx=5)
+        tb.Button(btn_frame, text="✓ Crear", command=self._crear_medico, width=12, bootstyle="primary").pack(side="left", padx=5)
 
         scroll = ScrollableFrame(container)
         scroll.pack(fill="both", expand=True)
@@ -40,32 +46,32 @@ class CrearMedicoDialog:
         
         # Matrícula
         ttk.Label(form_frame, text="Matrícula:").grid(row=0, column=0, sticky="w", pady=8, padx=(0, 15))
-        self.entry_matricula = ttk.Entry(form_frame, width=35, font=("Arial", 9))
+        self.entry_matricula = ttk.Entry(form_frame, width=35, font=FUENTES["texto"])
         self.entry_matricula.grid(row=0, column=1, sticky="ew", pady=8)
         
         # Nombre
         ttk.Label(form_frame, text="Nombre:").grid(row=1, column=0, sticky="w", pady=8, padx=(0, 15))
-        self.entry_nombre = ttk.Entry(form_frame, width=35, font=("Arial", 9))
+        self.entry_nombre = ttk.Entry(form_frame, width=35, font=FUENTES["texto"])
         self.entry_nombre.grid(row=1, column=1, sticky="ew", pady=8)
         
         # Apellido
         ttk.Label(form_frame, text="Apellido:").grid(row=2, column=0, sticky="w", pady=8, padx=(0, 15))
-        self.entry_apellido = ttk.Entry(form_frame, width=35, font=("Arial", 9))
+        self.entry_apellido = ttk.Entry(form_frame, width=35, font=FUENTES["texto"])
         self.entry_apellido.grid(row=2, column=1, sticky="ew", pady=8)
         
         # Teléfono
         ttk.Label(form_frame, text="Teléfono:").grid(row=3, column=0, sticky="w", pady=8, padx=(0, 15))
-        self.entry_telefono = ttk.Entry(form_frame, width=35, font=("Arial", 9))
+        self.entry_telefono = ttk.Entry(form_frame, width=35, font=FUENTES["texto"])
         self.entry_telefono.grid(row=3, column=1, sticky="ew", pady=8)
         
         # Email
         ttk.Label(form_frame, text="Email:").grid(row=4, column=0, sticky="w", pady=8, padx=(0, 15))
-        self.entry_email = ttk.Entry(form_frame, width=35, font=("Arial", 9))
+        self.entry_email = ttk.Entry(form_frame, width=35, font=FUENTES["texto"])
         self.entry_email.grid(row=4, column=1, sticky="ew", pady=8)
         
         # Fecha de Alta
         ttk.Label(form_frame, text="Fecha Alta (YYYY-MM-DD):").grid(row=5, column=0, sticky="w", pady=8, padx=(0, 15))
-        self.entry_fecha_alta = ttk.Entry(form_frame, width=35, font=("Arial", 9))
+        self.entry_fecha_alta = ttk.Entry(form_frame, width=35, font=FUENTES["texto"])
         self.entry_fecha_alta.insert(0, str(date.today()))
         self.entry_fecha_alta.grid(row=5, column=1, sticky="ew", pady=8)
         
@@ -77,7 +83,7 @@ class CrearMedicoDialog:
         esp_outer_frame.grid(row=6, column=1, sticky="ew", pady=8)
         
         # Canvas para scroll
-        canvas = tk.Canvas(esp_outer_frame, height=150, highlightthickness=0)
+        canvas = tk.Canvas(esp_outer_frame, height=150, highlightthickness=0, background=PALETA["fondo"])
         scrollbar = ttk.Scrollbar(esp_outer_frame, orient="vertical", command=canvas.yview)
         
         # Frame scrollable
@@ -109,7 +115,7 @@ class CrearMedicoDialog:
                 )
                 checkbox.pack(anchor="w", pady=2, padx=5)
         else:
-            ttk.Label(self.esp_frame_scroll, text="No hay especialidades disponibles", foreground="gray").pack(anchor="w", padx=5)
+            ttk.Label(self.esp_frame_scroll, text="No hay especialidades disponibles", foreground=PALETA["texto_secundario"]).pack(anchor="w", padx=5)
         
         form_frame.columnconfigure(1, weight=1)
     

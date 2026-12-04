@@ -11,6 +11,10 @@ from ..controllers.medicos_controller import MedicosController
 from ..dialogs.crear_medico_dialog import CrearMedicoDialog
 from ..dialogs.modificar_medico_dialog import ModificarMedicoDialog
 from data.database import Database
+import ttkbootstrap as tb
+
+from ..styles.paleta import FUENTES
+from ..styles.theme import activar_fila_bajo_mouse
 
 
 class MedicosView(ttk.Frame):
@@ -22,7 +26,7 @@ class MedicosView(ttk.Frame):
         btn_frame = ttk.Frame(self)
         btn_frame.pack(fill="x", pady=(0, 10))
         
-        ttk.Button(btn_frame, text="➕ Crear Nuevo Médico", command=self._crear_medico).pack(side="left")
+        tb.Button(btn_frame, text="➕ Crear Nuevo Médico", command=self._crear_medico, bootstyle="primary").pack(side="left")
         ttk.Button(btn_frame, text="🔄 Refrescar", command=self._refresh).pack(side="left", padx=5)
         
         # Frame de búsqueda
@@ -62,15 +66,17 @@ class MedicosView(ttk.Frame):
         tabla_frame.pack(fill="both", expand=True)
         
         # Label contador
-        self.label_contador = ttk.Label(tabla_frame, text="", font=("Arial", 9))
+        self.label_contador = ttk.Label(tabla_frame, text="", font=FUENTES["texto"])
         self.label_contador.pack(anchor="w", padx=10, pady=(5, 0))
         
-        # Crear Treeview
+        # Crear Treeview. height es la cantidad de filas que pide al abrir;
+        # con 11 la sección entra completa en 1366×768 (RF-19). Si sobra
+        # lugar, la tabla crece.
         self.tree = ttk.Treeview(
             tabla_frame,
             columns=("matricula", "nombre", "apellido", "telefono", "email", "fecha_alta", "especialidades", "acciones"),
             show="headings",
-            height=12
+            height=11
         )
         
         headers = [
@@ -96,6 +102,8 @@ class MedicosView(ttk.Frame):
         
         # Bind para detectar clicks en la columna de acciones
         self.tree.bind("<Button-1>", self._on_tree_click)
+        # Pinta la fila que está bajo el mouse (solo apariencia).
+        activar_fila_bajo_mouse(self.tree)
         
         # Almacenar todos los médicos
         self.todos_medicos = []

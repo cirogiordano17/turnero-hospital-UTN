@@ -1,6 +1,9 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
+import ttkbootstrap as tb
+
+from ..styles.theme import activar_fila_bajo_mouse
 from ..controllers.pacientes_controller import PacientesController
 from ..dialogs.crear_paciente_dialog import CrearPacienteDialog
 from ..dialogs.modificar_paciente_dialog import ModificarPacienteDialog
@@ -16,7 +19,7 @@ class PacientesView(ttk.Frame):
         btn_frame = ttk.Frame(self)
         btn_frame.pack(fill="x", pady=(0, 10))
         
-        ttk.Button(btn_frame, text="➕ Crear Nuevo Paciente", command=self._crear_paciente).pack(side="left")
+        tb.Button(btn_frame, text="➕ Crear Nuevo Paciente", command=self._crear_paciente, bootstyle="primary").pack(side="left")
         ttk.Button(btn_frame, text="🔄 Refrescar", command=self._refresh).pack(side="left", padx=5)
         
         # Frame de búsqueda
@@ -65,6 +68,8 @@ class PacientesView(ttk.Frame):
         
         # Bind para detectar clicks en la columna de acciones
         self.tree.bind("<Button-1>", self._on_tree_click)
+        # Pinta la fila que está bajo el mouse (solo apariencia).
+        activar_fila_bajo_mouse(self.tree)
         
         # Almacenar todos los pacientes
         self.todos_pacientes = []

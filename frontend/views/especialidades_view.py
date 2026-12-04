@@ -1,6 +1,9 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
+import ttkbootstrap as tb
+
+from ..styles.theme import activar_fila_bajo_mouse
 from ..controllers.especialidades_controller import EspecialidadesController
 from ..dialogs.crear_especialidad_dialog import CrearEspecialidadDialog
 from ..dialogs.modificar_especialidad_dialog import ModificarEspecialidadDialog
@@ -15,7 +18,7 @@ class EspecialidadesView(ttk.Frame):
         btn_frame = ttk.Frame(self)
         btn_frame.pack(fill="x", pady=(0, 10))
         
-        ttk.Button(btn_frame, text="➕ Crear Nueva Especialidad", command=self._crear_especialidad).pack(side="left")
+        tb.Button(btn_frame, text="➕ Crear Nueva Especialidad", command=self._crear_especialidad, bootstyle="primary").pack(side="left")
         ttk.Button(btn_frame, text="🔄 Refrescar", command=self._refresh).pack(side="left", padx=5)
         
         # Frame de búsqueda
@@ -61,6 +64,8 @@ class EspecialidadesView(ttk.Frame):
         
         # Bind para detectar clicks en la columna de acciones
         self.tree.bind("<Button-1>", self._on_tree_click)
+        # Pinta la fila que está bajo el mouse (solo apariencia).
+        activar_fila_bajo_mouse(self.tree)
         
         # Almacenar todas las especialidades
         self.todas_especialidades = []

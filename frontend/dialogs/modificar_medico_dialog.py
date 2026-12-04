@@ -4,6 +4,9 @@ import sys, os
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
+import ttkbootstrap as tb
+
+from frontend.styles.paleta import FUENTES, PALETA
 from frontend.widgets.scrollable_frame import ScrollableFrame
 
 
@@ -18,6 +21,9 @@ class ModificarMedicoDialog:
         self.window.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
         self.window.resizable(True, True)
         self.window.minsize(480, 400)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
 
         container = ttk.Frame(self.window, padding=15)
         container.pack(fill="both", expand=True)
@@ -25,14 +31,14 @@ class ModificarMedicoDialog:
         ttk.Label(
             container,
             text=f"Modificar Médico: {medico_data['nombre']} {medico_data['apellido']}",
-            font=("Arial", 13, "bold")
+            font=FUENTES["titulo_recuadro"]
         ).pack(pady=(0, 10))
 
         btn_frame = ttk.Frame(container)
         btn_frame.pack(fill="x", side="bottom", pady=(10, 0))
         btn_frame.columnconfigure(0, weight=1)
         ttk.Button(btn_frame, text="Cancelar", command=self.window.destroy).grid(row=0, column=1, padx=5, sticky="e")
-        ttk.Button(btn_frame, text="✓ Guardar Cambios", command=self._modificar_medico).grid(row=0, column=2, padx=5, sticky="e")
+        tb.Button(btn_frame, text="✓ Guardar Cambios", command=self._modificar_medico, bootstyle="primary").grid(row=0, column=2, padx=5, sticky="e")
 
         scroll = ScrollableFrame(container)
         scroll.pack(fill="both", expand=True)
@@ -40,39 +46,39 @@ class ModificarMedicoDialog:
         form_frame.pack(fill="both", expand=True, padx=5, pady=5)
         
         # Matrícula (NO EDITABLE)
-        matric_label_title = ttk.Label(form_frame, text="Matrícula:", font=("Arial", 9, "bold"))
+        matric_label_title = ttk.Label(form_frame, text="Matrícula:", font=FUENTES["etiqueta"])
         matric_label_title.grid(row=0, column=0, sticky="w", pady=10, padx=(0, 15))
         
-        matric_value_label = ttk.Label(form_frame, text=str(medico_data['matricula']), font=("Arial", 10))
+        matric_value_label = ttk.Label(form_frame, text=str(medico_data['matricula']), font=FUENTES["texto"])
         matric_value_label.grid(row=0, column=1, sticky="w", pady=10, padx=(0, 0))
         
         # Nombre
-        ttk.Label(form_frame, text="Nombre:", font=("Arial", 9)).grid(row=1, column=0, sticky="w", pady=10, padx=(0, 15))
-        self.entry_nombre = ttk.Entry(form_frame, width=30, font=("Arial", 9))
+        ttk.Label(form_frame, text="Nombre:", font=FUENTES["texto"]).grid(row=1, column=0, sticky="w", pady=10, padx=(0, 15))
+        self.entry_nombre = ttk.Entry(form_frame, width=30, font=FUENTES["texto"])
         self.entry_nombre.insert(0, medico_data['nombre'])
         self.entry_nombre.grid(row=1, column=1, sticky="ew", padx=(0, 0), pady=10)
         
         # Apellido
-        ttk.Label(form_frame, text="Apellido:", font=("Arial", 9)).grid(row=2, column=0, sticky="w", pady=10, padx=(0, 15))
-        self.entry_apellido = ttk.Entry(form_frame, width=30, font=("Arial", 9))
+        ttk.Label(form_frame, text="Apellido:", font=FUENTES["texto"]).grid(row=2, column=0, sticky="w", pady=10, padx=(0, 15))
+        self.entry_apellido = ttk.Entry(form_frame, width=30, font=FUENTES["texto"])
         self.entry_apellido.insert(0, medico_data['apellido'])
         self.entry_apellido.grid(row=2, column=1, sticky="ew", padx=(0, 0), pady=10)
         
         # Teléfono
-        ttk.Label(form_frame, text="Teléfono:", font=("Arial", 9)).grid(row=3, column=0, sticky="w", pady=10, padx=(0, 15))
-        self.entry_telefono = ttk.Entry(form_frame, width=30, font=("Arial", 9))
+        ttk.Label(form_frame, text="Teléfono:", font=FUENTES["texto"]).grid(row=3, column=0, sticky="w", pady=10, padx=(0, 15))
+        self.entry_telefono = ttk.Entry(form_frame, width=30, font=FUENTES["texto"])
         self.entry_telefono.insert(0, medico_data['telefono'])
         self.entry_telefono.grid(row=3, column=1, sticky="ew", padx=(0, 0), pady=10)
         
         # Email
-        ttk.Label(form_frame, text="Email:", font=("Arial", 9)).grid(row=4, column=0, sticky="w", pady=10, padx=(0, 15))
-        self.entry_email = ttk.Entry(form_frame, width=30, font=("Arial", 9))
+        ttk.Label(form_frame, text="Email:", font=FUENTES["texto"]).grid(row=4, column=0, sticky="w", pady=10, padx=(0, 15))
+        self.entry_email = ttk.Entry(form_frame, width=30, font=FUENTES["texto"])
         self.entry_email.insert(0, medico_data['email'])
         self.entry_email.grid(row=4, column=1, sticky="ew", padx=(0, 0), pady=10)
         
         # Fecha de Alta
-        ttk.Label(form_frame, text="Fecha Alta (YYYY-MM-DD):", font=("Arial", 9)).grid(row=5, column=0, sticky="w", pady=10, padx=(0, 15))
-        self.entry_fecha_alta = ttk.Entry(form_frame, width=30, font=("Arial", 9))
+        ttk.Label(form_frame, text="Fecha Alta (YYYY-MM-DD):", font=FUENTES["texto"]).grid(row=5, column=0, sticky="w", pady=10, padx=(0, 15))
+        self.entry_fecha_alta = ttk.Entry(form_frame, width=30, font=FUENTES["texto"])
         self.entry_fecha_alta.insert(0, medico_data['fecha_alta'])
         self.entry_fecha_alta.grid(row=5, column=1, sticky="ew", padx=(0, 0), pady=10)
         

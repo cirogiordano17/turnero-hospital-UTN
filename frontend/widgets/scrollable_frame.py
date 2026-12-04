@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
 
+from frontend.styles.paleta import PALETA
+
 
 class ScrollableFrame(ttk.Frame):
     """Frame con scrollbar vertical. El contenido va en self.inner."""
@@ -8,7 +10,10 @@ class ScrollableFrame(ttk.Frame):
     def __init__(self, parent, **kwargs):
         super().__init__(parent, **kwargs)
 
-        self._canvas = tk.Canvas(self, highlightthickness=0)
+        # El lienzo es un widget de Tk clásico: sin color propio usaría el
+        # gris del sistema. Va con el fondo de la ventana, igual que el
+        # contenido que lleva adentro.
+        self._canvas = tk.Canvas(self, highlightthickness=0, background=PALETA["fondo"])
         scrollbar = ttk.Scrollbar(self, orient="vertical", command=self._canvas.yview)
 
         self.inner = ttk.Frame(self._canvas)

@@ -62,6 +62,55 @@ def test_aplicar_tema_dos_veces(raiz):
     assert _misma(estilo.lookup("danger.TButton", "background"), PALETA["destructivo"])
 
 
+def test_boton_deshabilitado_con_paleta(raiz):
+    """
+    RF-10 y RF-12: el botón deshabilitado (base y principal) usa colores de la
+    paleta, con un par texto/fondo de la tabla de contraste.
+    """
+    import ttkbootstrap as tb
+
+    aplicar_tema(raiz)
+    estilo = tb.Style()
+    # Crear un botón de cada estilo, por si ttkbootstrap arma el estilo recién
+    # con el primer botón: los colores tienen que seguir siendo los del tema.
+    botones = [tb.Button(raiz, text="a"), tb.Button(raiz, text="b", bootstyle="primary")]
+    try:
+        for nombre_estilo in ("TButton", "primary.TButton"):
+            assert _misma(estilo.lookup(nombre_estilo, "foreground", ["disabled"]),
+                          PALETA["texto_deshabilitado"])
+            for parte in ("background", "darkcolor", "lightcolor"):
+                assert _misma(estilo.lookup(nombre_estilo, parte, ["disabled"]),
+                              PALETA["fondo"])
+            assert _misma(estilo.lookup(nombre_estilo, "bordercolor", ["disabled"]),
+                          PALETA["bordes"])
+    finally:
+        for boton in botones:
+            boton.destroy()
+
+
+def test_boton_base_con_paleta(raiz):
+    """
+    RF-10 y RF-13: el botón sin rol (Cancelar, Refrescar, Limpiar) usa colores
+    de la paleta en reposo, con el mouse encima y presionado, y el indicador
+    de foco es el de los elementos sin relleno de color.
+    """
+    import ttkbootstrap as tb
+
+    aplicar_tema(raiz)
+    estilo = tb.Style()
+    boton = tb.Button(raiz, text="a")
+    try:
+        assert _misma(estilo.lookup("TButton", "background"), PALETA["superficie"])
+        assert _misma(estilo.lookup("TButton", "foreground"), PALETA["texto"])
+        assert _misma(estilo.lookup("TButton", "bordercolor"), PALETA["bordes"])
+        assert _misma(estilo.lookup("TButton", "focuscolor"), PALETA["foco"])
+        assert _misma(estilo.lookup("TButton", "background", ["hover"]), PALETA["fila_hover"])
+        assert _misma(estilo.lookup("TButton", "background", ["pressed"]),
+                      PALETA["fila_seleccionada"])
+    finally:
+        boton.destroy()
+
+
 def test_fila_bajo_mouse(raiz):
     """RF-10: la fila bajo el mouse lleva la etiqueta y la seleccionada no."""
     from ttkbootstrap import Treeview

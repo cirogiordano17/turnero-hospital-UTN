@@ -43,6 +43,22 @@ _FUENTES_CON_NOMBRE = ("TkDefaultFont", "TkTextFont", "TkHeadingFont", "TkMenuFo
 # cuatro para dibujar el relleno y el borde.
 _PARTES_DEL_RELLENO = ("background", "darkcolor", "lightcolor", "bordercolor")
 
+# Colores y letra de los campos de texto de varias líneas (`tk.Text`, por
+# ejemplo Dirección o Descripción). Son widgets de Tk clásicos: el tema no
+# los pinta y, sin estas opciones, usan los colores del sistema.
+OPCIONES_TEXTO_MULTILINEA = {
+    "background": PALETA["campo"],
+    "foreground": PALETA["texto"],
+    "insertbackground": PALETA["texto"],
+    "selectbackground": PALETA["fila_seleccionada"],
+    "selectforeground": PALETA["texto"],
+    "highlightthickness": 1,
+    "highlightbackground": PALETA["bordes"],
+    "highlightcolor": PALETA["foco"],
+    "relief": "flat",
+    "font": FUENTES["texto"],
+}
+
 # Etiqueta que lleva la fila de una tabla mientras el mouse está encima.
 ETIQUETA_BAJO_MOUSE = "bajo_mouse"
 
@@ -129,47 +145,75 @@ def _aplicar_estilos_propios(estilo):
 
 def _aplicar_estados_de_botones(estilo):
     """
-    Colores de los botones al pasar el mouse ("hover") o presionarlos
-    ("pressed"), tomados de la paleta en lugar de los tonos que calcula
-    ttkbootstrap:
+    Colores de los botones en reposo, al pasar el mouse ("hover"), al
+    presionarlos ("pressed") y deshabilitados, tomados de la paleta en lugar
+    de los tonos que calcula ttkbootstrap:
+    - sin rol (Cancelar, Refrescar, Limpiar): blanco con borde, y con el
+      mouse encima o presionado toma los colores de fila bajo el mouse y fila
+      seleccionada; el indicador de foco es el de los elementos sin relleno;
     - principal: pasa al color de la barra lateral;
     - destructivo: queda igual (si no se fija, ttkbootstrap lo cambia a un
       rojo que no está en la paleta);
     - barra lateral: la sección inactiva se pinta con el color principal y la
-      activa no cambia.
+      activa no cambia;
+    - deshabilitado (todos): fondo de la ventana, borde y texto deshabilitado,
+      un par que cumple el contraste mínimo (RF-12).
     """
-    estados = {
+    # Botón sin rol en reposo. Configurar el estilo también hace que
+    # ttkbootstrap lo cree ahora, así no lo vuelve a crear (y pisa estos
+    # colores) al aparecer el primer botón.
+    estilo.configure(
+        "TButton",
+        background=PALETA["superficie"],
+        darkcolor=PALETA["superficie"],
+        lightcolor=PALETA["superficie"],
+        bordercolor=PALETA["bordes"],
+        foreground=PALETA["texto"],
+        focuscolor=PALETA["foco"],
+    )
+    _mapear_estados(estilo, "TButton", PALETA["fila_hover"], PALETA["fila_seleccionada"],
+                    borde=PALETA["bordes"])
+
+    rellenos = {
         "primary.TButton": PALETA["barra_lateral"],
         "danger.TButton": PALETA["destructivo"],
         "Lateral.TButton": PALETA["principal"],
         "LateralActiva.TButton": PALETA["lateral_activa"],
     }
-    for nombre_estilo, color in estados.items():
+    for nombre_estilo, color in rellenos.items():
         # El indicador de foco va blanco sobre el relleno de color (RF-13).
-        # Configurar el estilo también hace que ttkbootstrap lo cree ahora, así
-        # no lo vuelve a crear (y pisa estos colores) al aparecer el primer botón.
         estilo.configure(nombre_estilo, focuscolor=PALETA["blanco"])
-        for parte in _PARTES_DEL_RELLENO:
-            estilo.map(nombre_estilo, **{parte: _con_hover_y_pressed(estilo, nombre_estilo, parte, color)})
+        _mapear_estados(estilo, nombre_estilo, color, color, borde=color)
 
 
-def _con_hover_y_pressed(estilo, nombre_estilo, parte, color):
+# Colores del botón deshabilitado, por parte del botón.
+_DESHABILITADO = {
+    "background": PALETA["fondo"],
+    "darkcolor": PALETA["fondo"],
+    "lightcolor": PALETA["fondo"],
+    "bordercolor": PALETA["bordes"],
+    "foreground": PALETA["texto_deshabilitado"],
+}
+
+
+def _mapear_estados(estilo, nombre_estilo, color_hover, color_pressed, borde):
     """
-    Lista de estados para `estilo.map`: conserva lo que el tema ya tenía para
-    el botón deshabilitado y suma `color` para "pressed" y "hover".
-    `estilo.map` reemplaza la lista entera, por eso hay que repetir el estado
-    deshabilitado.
+    Fija con `estilo.map` los colores de `nombre_estilo` deshabilitado,
+    presionado y con el mouse encima. `estilo.map` reemplaza la lista entera
+    de cada parte, por eso cada lista lleva los tres estados.
     """
-    actuales = estilo.map(nombre_estilo, query_opt=parte) or []
-    deshabilitados = [
-        (" ".join(estado[:-1]), estado[-1])
-        for estado in actuales
-        if "disabled" in estado[:-1]
-    ]
-    return deshabilitados + [
-        ("pressed !disabled", color),
-        ("hover !disabled", color),
-    ]
+    for parte in _PARTES_DEL_RELLENO:
+        color_de_borde = parte == "bordercolor"
+        estilo.map(nombre_estilo, **{parte: [
+            ("disabled", _DESHABILITADO[parte]),
+            ("pressed !disabled", borde if color_de_borde else color_pressed),
+            ("hover !disabled", borde if color_de_borde else color_hover),
+        ]})
+    estilo.map(
+        nombre_estilo,
+        foreground=[("disabled", _DESHABILITADO["foreground"])],
+        focuscolor=[("disabled", _DESHABILITADO["foreground"])],
+    )
 
 
 def activar_fila_bajo_mouse(tabla):

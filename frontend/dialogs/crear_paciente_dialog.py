@@ -5,6 +5,10 @@ import sys, os
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
+import ttkbootstrap as tb
+
+from frontend.styles.paleta import FUENTES, PALETA
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA
 from frontend.widgets.scrollable_frame import ScrollableFrame
 
 
@@ -19,16 +23,19 @@ class CrearPacienteDialog:
         self.window.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
         self.window.resizable(True, True)
         self.window.minsize(420, 350)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
 
         container = ttk.Frame(self.window)
         container.pack(fill="both", expand=True, padx=20, pady=20)
 
-        ttk.Label(container, text="Registrar Nuevo Paciente", font=("Arial", 14, "bold")).pack(pady=(0, 10))
+        ttk.Label(container, text="Registrar Nuevo Paciente", font=FUENTES["titulo_recuadro"]).pack(pady=(0, 10))
 
         btn_frame = ttk.Frame(container)
         btn_frame.pack(fill="x", side="bottom", pady=(10, 0))
         ttk.Button(btn_frame, text="Cancelar", command=self.window.destroy).pack(side="right", padx=5)
-        ttk.Button(btn_frame, text="✓ Crear", command=self._crear_paciente).pack(side="right", padx=5)
+        tb.Button(btn_frame, text="✓ Crear", command=self._crear_paciente, bootstyle="primary").pack(side="right", padx=5)
 
         scroll = ScrollableFrame(container)
         scroll.pack(fill="both", expand=True)
@@ -61,7 +68,7 @@ class CrearPacienteDialog:
         
         # Dirección
         ttk.Label(form_frame, text="Dirección:").grid(row=5, column=0, sticky="nw", pady=8)
-        self.text_direccion = tk.Text(form_frame, height=3, width=30)
+        self.text_direccion = tk.Text(form_frame, height=3, width=30, **OPCIONES_TEXTO_MULTILINEA)
         self.text_direccion.grid(row=5, column=1, sticky="ew", padx=(10, 0))
         
         form_frame.columnconfigure(1, weight=1)

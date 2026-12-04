@@ -1,6 +1,10 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date
+
+import ttkbootstrap as tb
+
+from ..styles.theme import activar_fila_bajo_mouse
 from ..controllers.turno_controller import TurnoController
 from ..dialogs.programar_turno_dialog import ProgramarTurnoDialog
 from ..dialogs.atender_turno_dialog import AtenderTurnoDialog
@@ -15,7 +19,7 @@ class TurnosView(ttk.Frame):
         top_frame = ttk.Frame(self)
         top_frame.pack(fill="x", pady=(0, 10))
         
-        ttk.Button(top_frame, text="➕ Programar Turno", command=self._programar_turno).pack(side="left")
+        tb.Button(top_frame, text="➕ Programar Turno", command=self._programar_turno, bootstyle="primary").pack(side="left")
         ttk.Button(top_frame, text="🔄 Refrescar", command=self._refresh).pack(side="left", padx=5)
         
         # Frame de filtros por FECHA (primer nivel)
@@ -103,6 +107,8 @@ class TurnosView(ttk.Frame):
         
         # Bind para clicks
         self.tree.bind("<Button-1>", self._on_tree_click)
+        # Pinta la fila que está bajo el mouse (solo apariencia).
+        activar_fila_bajo_mouse(self.tree)
         
         self._refresh()
     

@@ -1,6 +1,11 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
+import ttkbootstrap as tb
+
+from frontend.styles.paleta import FUENTES, PALETA
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA
+
 
 class ModificarEspecialidadDialog:
     def __init__(self, parent, controller, especialidad_data):
@@ -10,6 +15,9 @@ class ModificarEspecialidadDialog:
         self.window.title("Modificar Especialidad")
         self.window.geometry("550x450")
         self.window.resizable(False, False)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
         
         # Container principal con padding
         container = ttk.Frame(self.window, padding=15)
@@ -19,7 +27,7 @@ class ModificarEspecialidadDialog:
         titulo = ttk.Label(
             container,
             text=f"Modificar Especialidad: {especialidad_data['nombre']}",
-            font=("Arial", 13, "bold")
+            font=FUENTES["titulo_recuadro"]
         )
         titulo.pack(pady=(0, 20))
         
@@ -28,19 +36,19 @@ class ModificarEspecialidadDialog:
         form_frame.pack(fill="both", expand=True, pady=(0, 15))
         
         # ID (NO EDITABLE)
-        ttk.Label(form_frame, text="ID Especialidad:", font=("Arial", 9, "bold")).grid(row=0, column=0, sticky="w", pady=10, padx=(0, 15))
-        id_label = ttk.Label(form_frame, text=str(especialidad_data['id']), font=("Arial", 10))
+        ttk.Label(form_frame, text="ID Especialidad:", font=FUENTES["etiqueta"]).grid(row=0, column=0, sticky="w", pady=10, padx=(0, 15))
+        id_label = ttk.Label(form_frame, text=str(especialidad_data['id']), font=FUENTES["texto"])
         id_label.grid(row=0, column=1, sticky="w", pady=10, padx=(0, 0))
         
         # Nombre
-        ttk.Label(form_frame, text="Nombre:", font=("Arial", 9)).grid(row=1, column=0, sticky="w", pady=10, padx=(0, 15))
-        self.entry_nombre = ttk.Entry(form_frame, width=30, font=("Arial", 9))
+        ttk.Label(form_frame, text="Nombre:", font=FUENTES["texto"]).grid(row=1, column=0, sticky="w", pady=10, padx=(0, 15))
+        self.entry_nombre = ttk.Entry(form_frame, width=30, font=FUENTES["texto"])
         self.entry_nombre.insert(0, especialidad_data['nombre'])
         self.entry_nombre.grid(row=1, column=1, sticky="ew", padx=(0, 0), pady=10)
         
         # Descripción
-        ttk.Label(form_frame, text="Descripción:", font=("Arial", 9)).grid(row=2, column=0, sticky="nw", pady=10, padx=(0, 15))
-        self.text_descripcion = tk.Text(form_frame, height=6, width=30, font=("Arial", 9))
+        ttk.Label(form_frame, text="Descripción:", font=FUENTES["texto"]).grid(row=2, column=0, sticky="nw", pady=10, padx=(0, 15))
+        self.text_descripcion = tk.Text(form_frame, height=6, width=30, **OPCIONES_TEXTO_MULTILINEA)
         self.text_descripcion.insert("1.0", especialidad_data['descripcion'])
         self.text_descripcion.grid(row=2, column=1, sticky="ew", padx=(0, 0), pady=10)
         
@@ -53,7 +61,7 @@ class ModificarEspecialidadDialog:
         btn_frame.columnconfigure(0, weight=1)
         
         ttk.Button(btn_frame, text="Cancelar", command=self.window.destroy).grid(row=0, column=1, padx=5, sticky="e")
-        ttk.Button(btn_frame, text="✓ Guardar Cambios", command=self._modificar_especialidad).grid(row=0, column=2, padx=5, sticky="e")
+        tb.Button(btn_frame, text="✓ Guardar Cambios", command=self._modificar_especialidad, bootstyle="primary").grid(row=0, column=2, padx=5, sticky="e")
     
     def _modificar_especialidad(self):
         """Valida y modifica la especialidad"""
