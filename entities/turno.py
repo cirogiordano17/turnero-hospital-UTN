@@ -1,12 +1,25 @@
 """Entity — Turno médico con ciclo de vida modelado mediante Patrón State."""
 from __future__ import annotations
-from datetime import date, time
+from datetime import date, datetime, time
 from typing import List
 from entities.states.estado_turno import EstadoTurno
 from entities.states.libre import Libre
 from entities.states.programado import Programado
 from entities.states.cambio_estado import CambioEstado
 from entities.exceptions import EstadoInvalidoError, ValidacionError
+
+
+def turno_con_acciones(estado: str, fecha: date | None, hoy: date) -> bool:
+    """
+    Dice si un turno admite Atender, Cancelar turno y No asistió: tiene que
+    estar Programado y no ser de un día anterior a `hoy`.
+
+    `hoy` llega como parámetro para que la pantalla lo tome una vez por carga
+    y los tests puedan fijarlo. Si la fecha no se pudo leer (`None`), no se la
+    trata como pasada.
+    """
+    fecha_pasada = fecha is not None and fecha < hoy
+    return estado == "Programado" and not fecha_pasada
 
 
 class Turno:
@@ -134,9 +147,12 @@ class Turno:
             self._observaciones = observaciones
         self._registrar_cambio()
 
-    def cancelar(self) -> None:
+    def cancelar(self, ahora: datetime | None = None) -> None:
         """
         Cancela el turno.
+
+        `ahora` es la fecha y hora que se guarda en el cambio; si no se da,
+        se usa la actual.
 
         Raises:
             EstadoInvalidoError: si el turno no está en estado Programado.
@@ -146,7 +162,7 @@ class Turno:
                 f"No se puede cancelar un turno en estado '{self._estado.nombre}'"
             )
         self._estado = self._estado.cancelar()
-        self._registrar_cambio()
+        self._registrar_cambio(ahora)
 
     def atender(self) -> None:
         """
@@ -162,9 +178,12 @@ class Turno:
         self._estado = self._estado.atender()
         self._registrar_cambio()
 
-    def marcar_inasistencia(self) -> None:
+    def marcar_inasistencia(self, ahora: datetime | None = None) -> None:
         """
         Registra la inasistencia del paciente.
+
+        `ahora` es la fecha y hora que se guarda en el cambio; si no se da,
+        se usa la actual.
 
         Raises:
             EstadoInvalidoError: si el turno no está en estado Programado.
@@ -174,12 +193,13 @@ class Turno:
                 f"No se puede marcar inasistencia en un turno en estado '{self._estado.nombre}'"
             )
         self._estado = self._estado.marcar_inasistencia()
-        self._registrar_cambio()
+        self._registrar_cambio(ahora)
 
     # -- Helpers internos --
 
-    def _registrar_cambio(self) -> None:
-        self._cambios.append(CambioEstado(self._estado))
+    def _registrar_cambio(self, ahora: datetime | None = None) -> None:
+        """Anota el estado nuevo con su fecha y hora (la actual si no se da `ahora`)."""
+        self._cambios.append(CambioEstado(self._estado, ahora))
 
     @staticmethod
     def _estado_desde_string(nombre: str) -> EstadoTurno:

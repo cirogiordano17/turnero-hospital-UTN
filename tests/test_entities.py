@@ -8,7 +8,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import unittest
-from datetime import date, time
+from datetime import date, datetime, time
 
 from entities.medico import Medico
 from entities.paciente import Paciente
@@ -180,6 +180,42 @@ class TestTurno(unittest.TestCase):
         # confirma que no hay acoplamiento en el constructor.
         t = self._turno()
         self.assertIsNone(t.id_paciente)
+
+    def test_turno_con_acciones(self):
+        """Solo un turno Programado de hoy o de más adelante admite acciones (RF-6)."""
+        from entities.turno import turno_con_acciones
+        hoy = date(2026, 7, 1)
+        ayer, manana = date(2026, 6, 30), date(2026, 7, 2)
+        self.assertTrue(turno_con_acciones("Programado", hoy, hoy))
+        self.assertTrue(turno_con_acciones("Programado", manana, hoy))
+        self.assertFalse(turno_con_acciones("Programado", ayer, hoy))
+        for estado in ("Atendido", "Cancelado", "Inasistencia"):
+            with self.subTest(estado=estado):
+                self.assertFalse(turno_con_acciones(estado, hoy, hoy))
+                self.assertFalse(turno_con_acciones(estado, manana, hoy))
+        # Si la fecha no se pudo leer, no se la trata como pasada.
+        self.assertTrue(turno_con_acciones("Programado", None, hoy))
+        self.assertFalse(turno_con_acciones("Atendido", None, hoy))
+
+    def test_cancelar_con_ahora(self):
+        """La fecha y hora dadas quedan en el último cambio; sin ella, se usa la actual (RF-9)."""
+        ahora = datetime(2026, 7, 1, 10, 15)
+        t = self._turno(estado="Programado")
+        t.cancelar(ahora=ahora)
+        self.assertEqual(t.cambios[-1].fecha_hora, ahora)
+        self.assertEqual(t.cambios[-1].estado.nombre, "Cancelado")
+
+        t = self._turno(estado="Programado")
+        t.marcar_inasistencia(ahora=ahora)
+        self.assertEqual(t.cambios[-1].fecha_hora, ahora)
+        self.assertEqual(t.cambios[-1].estado.nombre, "Inasistencia")
+
+        for transicion in ("cancelar", "marcar_inasistencia"):
+            with self.subTest(transicion=transicion):
+                t = self._turno(estado="Programado")
+                antes = datetime.now()
+                getattr(t, transicion)()
+                self.assertTrue(antes <= t.cambios[-1].fecha_hora <= datetime.now())
 
 
 class TestAgenda(unittest.TestCase):

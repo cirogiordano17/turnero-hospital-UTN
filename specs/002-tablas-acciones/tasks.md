@@ -3,10 +3,12 @@ Spec: `spec.md` (aprobada) · Plan: `plan.md` (aprobado el 2026-12-04). Orden de
 
 Desde T3, la app con el código nuevo se prueba contra la base descartable `turnero-mysql` (`DB_PORT=3307`) con la migración aplicada. `hospital_db` recibe la migración recién en T10 (plan, "Decididas por el usuario", punto 1). Los pasos a mano usan clics y teclas reales; el equipo de desarrollo está a escala 150 % (la app ve 1280×720 por `high_dpi=False`).
 
-- [ ] **T1. Regla de "turno con acciones" y hora del cambio en `Turno`.** RF-6, RF-9
+- [x] **T1. Regla de "turno con acciones" y hora del cambio en `Turno`.** RF-6, RF-9
   - Primero `test_entities.py::test_turno_con_acciones` y `test_entities.py::test_cancelar_con_ahora`, que fallan.
   - Después, en `entities/turno.py`: función `turno_con_acciones(estado, fecha, hoy)` (plan, diseño 2) y el parámetro `ahora` en `cancelar`, `marcar_inasistencia` y `_registrar_cambio`, que llega a `CambioEstado`.
   - Hecho cuando: pasan los dos tests nuevos (Programado de hoy y futuro → sí; Programado pasado, Atendido, Cancelado, Inasistencia → no; fecha `None` y Programado → sí; `cambios[-1]` guarda el `ahora` dado y sin `ahora` funciona como hoy), los tests existentes de `Turno` siguen pasando y no cambió nada fuera de `entities/`.
+  - Hecha el 2026-12-04. Los dos tests quedaron dentro de `TestTurno` (`TestTurno::test_turno_con_acciones` y `TestTurno::test_cancelar_con_ahora`), como el resto del archivo; fallaron antes del código (ImportError y TypeError). Tests 221/221. Solo cambiaron `entities/turno.py` y `tests/test_entities.py`.
+  - Decisión: `turno_con_acciones` es una función suelta del módulo que recibe el estado como texto, no un método de `Turno`. Descartado: método de instancia, porque la pantalla tiene solo los valores de la fila (texto del estado y fecha, que puede faltar) y armar un `Turno` pide horas y datos que la tabla no muestra. `ahora` se pasa tal cual a `CambioEstado`, que ya tomaba la hora actual cuando no se le da (`cambio_estado.py:19`), así que no hizo falta tocarlo. `programar` y `atender` no reciben `ahora` (el plan no lo pide).
 
 - [ ] **T2. Cancelar turno y No asistió por las reglas del turno, con registro en `cambio_estado`.** RF-9
   - Primero se actualizan los tests de cancelar e inasistencia de `test_gestor_turno.py` (los casos de la tabla de tests del plan), que fallan.
