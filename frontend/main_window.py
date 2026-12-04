@@ -94,7 +94,8 @@ class MarcoPrincipal(ttk.Frame):
         self.etiqueta_fecha.pack(side="right")
         ttk.Separator(derecha, orient="horizontal").pack(fill="x")
 
-        # Todas las vistas en la misma celda; la activa se pone arriba.
+        # Todas las vistas en la misma celda; solo la activa queda ubicada
+        # (ver `mostrar`).
         contenedor = ttk.Frame(derecha)
         contenedor.pack(fill="both", expand=True)
         contenedor.rowconfigure(0, weight=1)
@@ -128,7 +129,15 @@ class MarcoPrincipal(ttk.Frame):
         self.etiqueta_fecha.configure(text=texto_fecha(self._hoy()))
         if indice == self.activa:
             return  # ya está a la vista: no se toca nada más
-        self.vistas[indice].tkraise()
+        # Las otras secciones se sacan de la grilla (siguen construidas y con
+        # sus filtros): si solo quedaran tapadas, Tab llevaría el foco a sus
+        # botones aunque no se vean (RF-13). `grid` sin opciones vuelve a
+        # ubicar la vista con las que tenía.
+        for i, vista in enumerate(self.vistas):
+            if i == indice:
+                vista.grid()
+            else:
+                vista.grid_remove()
         for i, boton in enumerate(self.botones):
             boton.configure(style="LateralActiva.TButton" if i == indice else "Lateral.TButton")
         self.etiqueta_nombre.configure(text=self.nombres[indice])

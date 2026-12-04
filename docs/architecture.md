@@ -14,9 +14,10 @@ boundary/
   services/               email_service.py (SMTP) y pdf_service.py (reportlab).
 frontend/                 Tkinter.
   app.py                  Punto de entrada.
-  main_window.py          Ventana principal con pestañas; arranca el scheduler.
+  main_window.py          Ventana principal: barra lateral, encabezado y atajos Alt+1 a Alt+5; arranca el scheduler.
   controllers/            Reciben los pedidos de la pantalla y llaman a control/.
-  views/  dialogs/  widgets/  styles/
+  views/  dialogs/  widgets/
+  styles/                 paleta.py (colores, fuentes y contraste) y theme.py (tema "clinica_serena" de ttkbootstrap).
 reports/                  Reportes y gráficos (matplotlib); los usa frontend/views/reportes_view.py.
 data/
   sql/create.sql          Esquema completo; sql/inserts.sql datos ficticios; sql/migrations/ cambios para bases existentes.

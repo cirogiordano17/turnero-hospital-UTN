@@ -111,6 +111,17 @@ def test_boton_base_con_paleta(raiz):
         boton.destroy()
 
 
+def test_foco_en_tabla(raiz):
+    """RF-13: la tabla con el foco muestra el borde del color de foco."""
+    import ttkbootstrap as tb
+
+    aplicar_tema(raiz)
+    estilo = tb.Style()
+    assert _misma(estilo.lookup("Treeview", "bordercolor", ["focus"]), PALETA["foco"])
+    # Sin el foco, el borde sigue siendo el de siempre.
+    assert not _misma(estilo.lookup("Treeview", "bordercolor"), PALETA["foco"])
+
+
 def test_fila_bajo_mouse(raiz):
     """RF-10: la fila bajo el mouse lleva la etiqueta y la seleccionada no."""
     from ttkbootstrap import Treeview
@@ -273,6 +284,18 @@ def test_no_reconstruye(raiz):
         assert creado.vistas == vistas
     finally:
         creado.destroy()
+
+
+def test_solo_la_activa_esta_a_la_vista(marco):
+    """
+    RF-13: solo la sección activa está ubicada en la ventana. Las otras se
+    sacan de la grilla (siguen construidas), así Tab no lleva el foco a
+    botones de una sección que no se ve.
+    """
+    for indice in (0, 3, 1, 4):
+        marco.mostrar(indice)
+        ubicadas = [i for i, vista in enumerate(marco.vistas) if vista.grid_info()]
+        assert ubicadas == [indice]
 
 
 def test_encabezado_y_fecha(raiz):

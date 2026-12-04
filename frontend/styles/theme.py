@@ -113,6 +113,9 @@ def _aplicar_estilos_propios(estilo):
     estilo.configure("TLabel", padding=4)
     # La fila seleccionada usa los colores selectbg/selectfg del tema.
     estilo.configure("Treeview", rowheight=28)
+    # Indicador de foco de las tablas (RF-13): el borde pasa al color de foco,
+    # igual que en los campos de texto. Sin esto el borde no cambiaba.
+    estilo.map("Treeview", bordercolor=[("focus", PALETA["foco"])])
 
     # Barra lateral: sección inactiva y sección activa. El indicador de foco
     # va blanco porque se dibuja sobre el relleno de color (RF-13).

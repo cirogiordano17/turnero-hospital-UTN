@@ -1,5 +1,5 @@
 # Spec 001 — Base visual
-Estado: aprobada
+Estado: implementada
 
 ## Contexto y objetivo
 El usuario pidió que la interfaz se vea "más moderna, como un sanatorio moderno". El rediseño se divide en varias specs. Esta es la primera y arma la base sobre la que se apoyan las demás: navegación, encabezado, una paleta y una tipografía únicas, y el tamaño de la ventana.

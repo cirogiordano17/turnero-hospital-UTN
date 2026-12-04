@@ -12,3 +12,5 @@ Términos técnicos que aparecen en la documentación o en el código, con el lu
 | Mock | Objeto falso que reemplaza a uno real en un test y registra cómo se lo llamó. | `tests/test_gestor_*.py` (`MagicMock`) |
 | Excepción de dominio | Error con nombre propio para un problema de negocio, en vez de devolver `False`. | `entities/exceptions.py` |
 | Context manager | Objeto que se usa con `with` y se encarga de abrir y cerrar algo solo. | `Database.__enter__`/`__exit__` en `database.py` |
+| Contraste mínimo AA (WCAG 2.1) | Relación de luminosidad entre un texto y su fondo, con la fórmula de las pautas de accesibilidad WCAG 2.1. El nivel AA pide al menos 4,5:1 para texto común y 3:1 para indicadores como el borde de foco. | `frontend/styles/paleta.py` (`contraste()`, `PARES_TEXTO_FONDO`, `PARES_FOCO`), comprobado en `tests/test_paleta.py` |
+| Foco (de teclado) | El elemento que recibe las teclas; con Tab pasa al siguiente. Se marca con un borde o un punteado para que se vea cuál es. | `frontend/styles/theme.py` (colores del indicador en botones, campos y tablas) y `frontend/main_window.py` (solo la sección visible recibe el foco) |
