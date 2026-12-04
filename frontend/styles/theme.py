@@ -96,6 +96,18 @@ def aplicar_tema(root):
     _aplicar_fuentes(root, estilo)
     _aplicar_estilos_propios(estilo)
     _aplicar_estados_de_botones(estilo)
+    _devolver_barra_espaciadora(root)
+
+
+def _devolver_barra_espaciadora(root):
+    """
+    Hace que la barra espaciadora vuelva a activar el botón que tiene el foco
+    (spec 002, RF-14). ttkbootstrap se la quita a todos los botones al crear
+    la ventana y deja solo Enter; Enter sigue funcionando. Se usa la misma
+    activación que trae Tk: el botón se ve presionado un instante y después
+    ejecuta su acción.
+    """
+    root.bind_class("TButton", "<Key-space>", "ttk::button::activate %W")
 
 
 def _aplicar_fuentes(root, estilo):

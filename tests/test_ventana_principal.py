@@ -105,6 +105,30 @@ def test_boton_base_con_paleta(raiz):
         boton.destroy()
 
 
+@pytest.mark.parametrize("tecla, codigo", [("space", 32), ("Return", 13)], ids=["espacio", "enter"])
+def test_tecla_activa_boton_con_foco(raiz, visible, tecla, codigo):
+    """Spec 002, RF-14: la barra espaciadora (y Enter, como antes) activa el botón con el foco."""
+    aplicar_tema(raiz)
+    llamadas = []
+    boton = ttk.Button(raiz, text="Probar", command=lambda: llamadas.append(tecla))
+    boton.pack()
+    try:
+        boton.focus_force()
+        boton.update()
+        assert boton.focus_get() is boton
+        boton.event_generate("<KeyPress>", keysym=tecla, keycode=codigo)
+        # La activación de Tk muestra el botón presionado un instante y
+        # recién después ejecuta la acción: se espera hasta un segundo.
+        for _ in range(20):
+            boton.update()
+            if llamadas:
+                break
+            boton.after(50)
+        assert llamadas == [tecla]
+    finally:
+        boton.destroy()
+
+
 def test_foco_en_tabla(raiz):
     """RF-13: la tabla con el foco muestra el borde del color de foco."""
     import ttkbootstrap as tb
