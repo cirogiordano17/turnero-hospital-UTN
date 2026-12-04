@@ -8,6 +8,10 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
 from data.database import Database
+import ttkbootstrap as tb
+
+from frontend.styles.paleta import FUENTES, PALETA
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, activar_fila_bajo_mouse
 
 
 class AgregarRecetaDialog:
@@ -22,6 +26,9 @@ class AgregarRecetaDialog:
         self.window.geometry(f"{w}x{h}+{(screen_w-w)//2}+{(screen_h-h)//2}")
         self.window.resizable(True, True)
         self.window.minsize(580, 450)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
         
         # Datos de la receta
         self.receta_data = None
@@ -34,7 +41,7 @@ class AgregarRecetaDialog:
         # Título
         titulo_frame = ttk.Frame(container)
         titulo_frame.pack(fill="x", padx=10, pady=(8, 8))
-        ttk.Label(titulo_frame, text="Nueva Receta Médica", font=("Arial", 13, "bold")).pack()
+        ttk.Label(titulo_frame, text="Nueva Receta Médica", font=FUENTES["titulo_recuadro"]).pack()
         
         # Datos de la receta
         datos_frame = ttk.LabelFrame(container, text="Datos de la Receta", padding=10)
@@ -46,7 +53,7 @@ class AgregarRecetaDialog:
         self.entry_fecha_venc.grid(row=0, column=1, sticky="ew", pady=5)
         
         ttk.Label(datos_frame, text="Observaciones:").grid(row=1, column=0, sticky="nw", pady=5)
-        self.text_obs = tk.Text(datos_frame, height=2, width=45, font=("Arial", 9))
+        self.text_obs = tk.Text(datos_frame, height=2, width=45, **OPCIONES_TEXTO_MULTILINEA)
         self.text_obs.grid(row=1, column=1, sticky="ew", pady=5)
         
         datos_frame.columnconfigure(1, weight=1)
@@ -78,6 +85,8 @@ class AgregarRecetaDialog:
         
         self.tree.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
+        # Pinta la fila que está bajo el mouse (solo apariencia).
+        activar_fila_bajo_mouse(self.tree)
         
         # Botón eliminar
         ttk.Button(med_frame, text="🗑️ Eliminar", 
@@ -89,7 +98,7 @@ class AgregarRecetaDialog:
         
         ttk.Frame(btn_frame).pack(side="left", expand=True)
         ttk.Button(btn_frame, text="Cancelar", command=self._cerrar, width=12).pack(side="left", padx=3)
-        ttk.Button(btn_frame, text="✓ Guardar", command=self._guardar, width=12).pack(side="left", padx=3)
+        tb.Button(btn_frame, text="✓ Guardar", command=self._guardar, width=12, bootstyle="primary").pack(side="left", padx=3)
         
         self.window.protocol("WM_DELETE_WINDOW", self._cerrar)
     
@@ -160,13 +169,16 @@ class AgregarMedicamentoDialog:
         self.window.title("Agregar Medicamento")
         self.window.geometry("580x420")
         self.window.resizable(False, False)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
         
         container = ttk.Frame(self.window)
         container.pack(fill="both", expand=True)
         
         # Título
         ttk.Label(container, text="Agregar Medicamento", 
-                 font=("Arial", 12, "bold")).pack(pady=(10, 15))
+                 font=FUENTES["titulo_recuadro"]).pack(pady=(10, 15))
         
         # Formulario
         form = ttk.Frame(container, padding=10)
@@ -183,7 +195,7 @@ class AgregarMedicamentoDialog:
                                      values=nombres, state="readonly", width=42)
             self.combo.grid(row=0, column=1, columnspan=2, sticky="ew", pady=8)
         else:
-            ttk.Label(form, text="Sin medicamentos", foreground="red").grid(row=0, column=1, pady=8)
+            ttk.Label(form, text="Sin medicamentos", foreground=PALETA["texto_secundario"]).grid(row=0, column=1, pady=8)
         
         # Dosis - ahora con valor numérico y unidad separados
         ttk.Label(form, text="Dosis:").grid(row=1, column=0, sticky="w", pady=8)
@@ -209,7 +221,7 @@ class AgregarMedicamentoDialog:
         self.entry_cant.grid(row=2, column=1, columnspan=2, sticky="ew", pady=8)
         
         ttk.Label(form, text="Indicación:").grid(row=3, column=0, sticky="nw", pady=8)
-        self.text_ind = tk.Text(form, height=4, width=45, font=("Arial", 9))
+        self.text_ind = tk.Text(form, height=4, width=45, **OPCIONES_TEXTO_MULTILINEA)
         self.text_ind.insert("1.0", "Tomar cada 8 horas")
         self.text_ind.grid(row=3, column=1, columnspan=2, sticky="ew", pady=8)
         
@@ -221,7 +233,7 @@ class AgregarMedicamentoDialog:
         
         ttk.Frame(btn_frame).pack(side="left", expand=True)
         ttk.Button(btn_frame, text="Cancelar", command=self.window.destroy, width=12).pack(side="left", padx=3)
-        ttk.Button(btn_frame, text="✓ Agregar", command=self._agregar, width=12).pack(side="left", padx=3)
+        tb.Button(btn_frame, text="✓ Agregar", command=self._agregar, width=12, bootstyle="primary").pack(side="left", padx=3)
     
     def _cargar_medicamentos(self):
         db = Database()

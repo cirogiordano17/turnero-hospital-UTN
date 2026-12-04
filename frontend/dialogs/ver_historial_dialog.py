@@ -1,6 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
 
+from frontend.styles.paleta import FUENTES, PALETA
+from frontend.styles.theme import activar_fila_bajo_mouse
+
 
 class VerHistorialDialog:
     def __init__(self, parent, nombre, apellido, historial):
@@ -8,6 +11,9 @@ class VerHistorialDialog:
         self.window.title("Historial Clínico")
         self.window.geometry("900x600")
         self.window.resizable(True, True)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
         
         # Container principal
         container = ttk.Frame(self.window, padding=15)
@@ -17,7 +23,7 @@ class VerHistorialDialog:
         titulo = ttk.Label(
             container,
             text=f"Historial Clínico: {nombre} {apellido}",
-            font=("Arial", 14, "bold")
+            font=FUENTES["titulo_recuadro"]
         )
         titulo.pack(pady=(0, 15))
         
@@ -50,6 +56,8 @@ class VerHistorialDialog:
         
         self.tree.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
+        # Pinta la fila que está bajo el mouse (solo apariencia).
+        activar_fila_bajo_mouse(self.tree)
         
         # Agregar datos
         for h in historial:

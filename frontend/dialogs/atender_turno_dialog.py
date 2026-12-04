@@ -8,6 +8,10 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
 from data.database import Database
+import ttkbootstrap as tb
+
+from frontend.styles.paleta import FUENTES, PALETA
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, activar_fila_bajo_mouse
 from .agregar_receta_dialog import AgregarRecetaDialog
 
 
@@ -31,13 +35,16 @@ class AtenderTurnoDialog:
         self.window.geometry(f"{w}x{h}+{(screen_w-w)//2}+{(screen_h-h)//2}")
         self.window.resizable(True, True)
         self.window.minsize(600, 500)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
         
         # Container principal con padding
         main_container = ttk.Frame(self.window, padding=10)
         main_container.pack(fill="both", expand=True)
         
         # Título (fijo arriba)
-        titulo = ttk.Label(main_container, text="Registrar Atención y Historial Clínico", font=("Arial", 14, "bold"))
+        titulo = ttk.Label(main_container, text="Registrar Atención y Historial Clínico", font=FUENTES["titulo_recuadro"])
         titulo.pack(pady=(0, 10))
         
         # Frame con Canvas y Scrollbar para contenido scrollable
@@ -45,7 +52,7 @@ class AtenderTurnoDialog:
         canvas_frame.pack(fill="both", expand=True)
         
         # Canvas sin ancho fijo
-        self.canvas = tk.Canvas(canvas_frame, highlightthickness=0)
+        self.canvas = tk.Canvas(canvas_frame, highlightthickness=0, background=PALETA["fondo"])
         scrollbar = ttk.Scrollbar(canvas_frame, orient="vertical", command=self.canvas.yview)
         
         # Frame scrollable dentro del canvas
@@ -82,7 +89,7 @@ Consultorio: {turno_data['consultorio']}
 Fecha: {turno_data['fecha']}
 Horario: {turno_data['horario']}"""
         
-        ttk.Label(info_frame, text=info_text, font=("Arial", 9), justify="left").pack(anchor="w")
+        ttk.Label(info_frame, text=info_text, font=FUENTES["texto"], justify="left").pack(anchor="w")
         
         # Frame del formulario
         form_frame = ttk.LabelFrame(scrollable_frame, text="Datos del Historial Clínico", padding=10)
@@ -90,28 +97,28 @@ Horario: {turno_data['horario']}"""
         
         # Fecha de atención
         ttk.Label(form_frame, text="Fecha de atención:").grid(row=0, column=0, sticky="w", pady=6, padx=(0, 10))
-        self.entry_fecha = ttk.Entry(form_frame, width=45, font=("Arial", 9))
+        self.entry_fecha = ttk.Entry(form_frame, width=45, font=FUENTES["texto"])
         self.entry_fecha.insert(0, str(date.today()))
         self.entry_fecha.grid(row=0, column=1, sticky="ew", pady=6)
         
         # Diagnóstico
         ttk.Label(form_frame, text="Diagnóstico:").grid(row=1, column=0, sticky="nw", pady=6, padx=(0, 10))
-        self.text_diagnostico = tk.Text(form_frame, height=3, width=45, font=("Arial", 9), wrap="word")
+        self.text_diagnostico = tk.Text(form_frame, height=3, width=45, wrap="word", **OPCIONES_TEXTO_MULTILINEA)
         self.text_diagnostico.grid(row=1, column=1, sticky="ew", pady=6)
         
         # Tratamiento
         ttk.Label(form_frame, text="Tratamiento:").grid(row=2, column=0, sticky="nw", pady=6, padx=(0, 10))
-        self.text_tratamiento = tk.Text(form_frame, height=3, width=45, font=("Arial", 9), wrap="word")
+        self.text_tratamiento = tk.Text(form_frame, height=3, width=45, wrap="word", **OPCIONES_TEXTO_MULTILINEA)
         self.text_tratamiento.grid(row=2, column=1, sticky="ew", pady=6)
         
         # Observaciones
         ttk.Label(form_frame, text="Observaciones:").grid(row=3, column=0, sticky="nw", pady=6, padx=(0, 10))
-        self.text_observaciones = tk.Text(form_frame, height=2, width=45, font=("Arial", 9), wrap="word")
+        self.text_observaciones = tk.Text(form_frame, height=2, width=45, wrap="word", **OPCIONES_TEXTO_MULTILINEA)
         self.text_observaciones.grid(row=3, column=1, sticky="ew", pady=6)
         
         # Indicaciones
         ttk.Label(form_frame, text="Indicaciones:").grid(row=4, column=0, sticky="nw", pady=6, padx=(0, 10))
-        self.text_indicaciones = tk.Text(form_frame, height=2, width=45, font=("Arial", 9), wrap="word")
+        self.text_indicaciones = tk.Text(form_frame, height=2, width=45, wrap="word", **OPCIONES_TEXTO_MULTILINEA)
         self.text_indicaciones.grid(row=4, column=1, sticky="ew", pady=6)
         
         form_frame.columnconfigure(1, weight=1)
@@ -125,7 +132,7 @@ Horario: {turno_data['horario']}"""
         btn_receta_frame.pack(fill="x", pady=(0, 8))
         
         ttk.Button(btn_receta_frame, text="➕ Agregar Receta", command=self._agregar_receta).pack(side="left")
-        ttk.Label(btn_receta_frame, text="(Opcional)", font=("Arial", 8), foreground="gray").pack(side="left", padx=(10, 0))
+        ttk.Label(btn_receta_frame, text="(Opcional)", font=FUENTES["texto"], foreground=PALETA["texto_secundario"]).pack(side="left", padx=(10, 0))
         
         # Lista de recetas
         self.tree_recetas = ttk.Treeview(
@@ -148,6 +155,8 @@ Horario: {turno_data['horario']}"""
         
         self.tree_recetas.pack(fill="both", expand=True)
         self.tree_recetas.bind("<Button-1>", self._on_receta_click)
+        # Pinta la fila que está bajo el mouse (solo apariencia).
+        activar_fila_bajo_mouse(self.tree_recetas)
         
         # Frame de botones (fijo abajo, fuera del scroll)
         btn_frame = ttk.Frame(main_container)
@@ -156,7 +165,7 @@ Horario: {turno_data['horario']}"""
         ttk.Frame(btn_frame).pack(side="left", expand=True)
         
         ttk.Button(btn_frame, text="Cancelar", command=self._cancelar, width=15).pack(side="left", padx=5)
-        ttk.Button(btn_frame, text="✓ Guardar y Atender", command=self._guardar_historial, width=18).pack(side="left", padx=5)
+        tb.Button(btn_frame, text="✓ Guardar y Atender", command=self._guardar_historial, width=18, bootstyle="primary").pack(side="left", padx=5)
         
         # Bind para limpiar al cerrar ventana
         self.window.protocol("WM_DELETE_WINDOW", self._cancelar)

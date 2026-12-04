@@ -59,6 +59,22 @@ OPCIONES_TEXTO_MULTILINEA = {
     "font": FUENTES["texto"],
 }
 
+# Colores y letra de las listas (`tk.Listbox`, por ejemplo las de
+# especialidades, médicos y pacientes de Programar turno). También son
+# widgets de Tk clásicos: sin estas opciones, la fila elegida sale con el
+# azul del sistema, que no está en la paleta.
+OPCIONES_LISTA = {
+    "background": PALETA["campo"],
+    "foreground": PALETA["texto"],
+    "selectbackground": PALETA["fila_seleccionada"],
+    "selectforeground": PALETA["texto"],
+    "highlightthickness": 1,
+    "highlightbackground": PALETA["bordes"],
+    "highlightcolor": PALETA["foco"],
+    "relief": "flat",
+    "font": FUENTES["texto"],
+}
+
 # Etiqueta que lleva la fila de una tabla mientras el mouse está encima.
 ETIQUETA_BAJO_MOUSE = "bajo_mouse"
 

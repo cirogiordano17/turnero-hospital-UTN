@@ -29,17 +29,13 @@ import pytest
 RAIZ = Path(__file__).resolve().parent.parent
 FRONTEND = RAIZ / "frontend"
 
-# Archivos que todavía tienen colores o fuentes fijados. Se limpian en las
-# tareas T8 (diálogos de turnos) y T9 (diálogos de reportes).
+# Archivos que todavía tienen colores o fuentes fijados. Se limpian en la
+# tarea T9 (diálogos de reportes).
 PENDIENTES = {
-    "frontend/dialogs/agregar_receta_dialog.py",
-    "frontend/dialogs/atender_turno_dialog.py",
     "frontend/dialogs/filtro_fechas_dialog.py",
-    "frontend/dialogs/programar_turno_dialog.py",
     "frontend/dialogs/ventana_reporte_dialog.py",
     "frontend/dialogs/ventana_tabla_especialidades.py",
     "frontend/dialogs/ventana_tabla_turnos_medico.py",
-    "frontend/dialogs/ver_historial_dialog.py",
 }
 
 # Argumentos que reciben un color en Tkinter, ttk y ttkbootstrap.
@@ -143,7 +139,7 @@ def _casos():
     for archivo in _archivos_del_frontend():
         marcas = []
         if archivo in PENDIENTES:
-            marcas.append(pytest.mark.xfail(strict=True, reason="pendiente de limpiar (T8/T9)"))
+            marcas.append(pytest.mark.xfail(strict=True, reason="pendiente de limpiar (T9)"))
         casos.append(pytest.param(archivo, marks=marcas, id=archivo))
     return casos
 

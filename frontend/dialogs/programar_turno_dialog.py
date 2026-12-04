@@ -9,6 +9,10 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
 from data.database import Database
+import ttkbootstrap as tb
+
+from frontend.styles.paleta import COLORES_HORARIO_PROVISORIOS, FUENTES, PALETA
+from frontend.styles.theme import OPCIONES_LISTA, OPCIONES_TEXTO_MULTILINEA
 from frontend.widgets.scrollable_frame import ScrollableFrame
 
 
@@ -26,6 +30,9 @@ class ProgramarTurnoDialog:
         self.window.geometry(f"{w}x{h}+{x}+{y}")
         self.window.resizable(True, True)
         self.window.minsize(700, 500)
+        # Fondo de la ventana con el color de la paleta (la ventana de Tk
+        # clásica usa el gris del sistema si no se le indica otro).
+        self.window.configure(background=PALETA["fondo"])
         
         self.paso_actual = 1
         self.especialidad_seleccionada = None  # NUEVO
@@ -36,7 +43,7 @@ class ProgramarTurnoDialog:
         self.container = ttk.Frame(self.window)
         self.container.pack(fill="both", expand=True, padx=15, pady=15)
         
-        self.titulo = ttk.Label(self.container, text="", font=("Arial", 12, "bold"))
+        self.titulo = ttk.Label(self.container, text="", font=FUENTES["titulo_recuadro"])
         self.titulo.pack(pady=(0, 10))
         
         self.frame_botones = ttk.Frame(self.container)
@@ -112,13 +119,13 @@ class ProgramarTurnoDialog:
         frame_lista = ttk.LabelFrame(self.frame_paso, text="Especialidades Disponibles", padding=10)
         frame_lista.pack(fill="both", expand=True)
         
-        self.label_contador = ttk.Label(frame_lista, text=f"Mostrando {len(especialidades)} especialidad(es)", font=("Arial", 9))
+        self.label_contador = ttk.Label(frame_lista, text=f"Mostrando {len(especialidades)} especialidad(es)", font=FUENTES["texto"])
         self.label_contador.pack(anchor="w", pady=(0, 5))
         
         scrollbar = ttk.Scrollbar(frame_lista)
         scrollbar.pack(side="right", fill="y")
         
-        self.listbox_especialidades = tk.Listbox(frame_lista, yscrollcommand=scrollbar.set, height=15, font=("Arial", 10))
+        self.listbox_especialidades = tk.Listbox(frame_lista, yscrollcommand=scrollbar.set, height=15, **OPCIONES_LISTA)
         scrollbar.config(command=self.listbox_especialidades.yview)
         self.listbox_especialidades.pack(fill="both", expand=True, pady=5)
         
@@ -164,7 +171,7 @@ class ProgramarTurnoDialog:
         frame_filtros = ttk.LabelFrame(self.frame_paso, text="Filtrar Médicos", padding=10)
         frame_filtros.pack(fill="x", pady=(0, 10))
         
-        ttk.Label(frame_filtros, text="Buscar por nombre o matrícula:", font=("Arial", 9)).grid(row=0, column=0, sticky="w")
+        ttk.Label(frame_filtros, text="Buscar por nombre o matrícula:", font=FUENTES["texto"]).grid(row=0, column=0, sticky="w")
         
         self.entry_busqueda_medico = ttk.Entry(frame_filtros, width=40)
         self.entry_busqueda_medico.grid(row=0, column=1, sticky="ew", padx=(10, 5))
@@ -178,13 +185,13 @@ class ProgramarTurnoDialog:
         frame_lista = ttk.LabelFrame(self.frame_paso, text="Médicos Disponibles", padding=10)
         frame_lista.pack(fill="both", expand=True)
         
-        self.label_contador_medicos = ttk.Label(frame_lista, text="", font=("Arial", 9))
+        self.label_contador_medicos = ttk.Label(frame_lista, text="", font=FUENTES["texto"])
         self.label_contador_medicos.pack(anchor="w", pady=(0, 5))
         
         scrollbar = ttk.Scrollbar(frame_lista)
         scrollbar.pack(side="right", fill="y")
         
-        self.listbox_medicos = tk.Listbox(frame_lista, yscrollcommand=scrollbar.set, height=12, font=("Arial", 9))
+        self.listbox_medicos = tk.Listbox(frame_lista, yscrollcommand=scrollbar.set, height=12, **OPCIONES_LISTA)
         scrollbar.config(command=self.listbox_medicos.yview)
         self.listbox_medicos.pack(fill="both", expand=True, pady=5)
         
@@ -296,7 +303,7 @@ class ProgramarTurnoDialog:
         nav_frame = ttk.Frame(self.frame_paso)
         nav_frame.pack(fill="x", pady=(0, 10))
         
-        ttk.Label(nav_frame, text="Selecciona una fecha:", font=("Arial", 9, "bold")).pack(side="left")
+        ttk.Label(nav_frame, text="Selecciona una fecha:", font=FUENTES["etiqueta"]).pack(side="left")
         
         self.fecha_var = tk.StringVar(value=sorted(turnos_por_fecha.keys())[0])
         fecha_combo = ttk.Combobox(nav_frame, textvariable=self.fecha_var, 
@@ -317,7 +324,8 @@ class ProgramarTurnoDialog:
         v_scrollbar.pack(side="right", fill="y")
         
         # Canvas para la tabla interactiva
-        self.canvas_turnos = tk.Canvas(canvas_container, bg="white", highlightthickness=1, 
+        self.canvas_turnos = tk.Canvas(canvas_container, background=PALETA["superficie"], highlightthickness=1,
+                                       highlightbackground=PALETA["bordes"], 
                                        yscrollcommand=v_scrollbar.set)
         self.canvas_turnos.pack(side="left", fill="both", expand=True)
         
@@ -352,7 +360,7 @@ class ProgramarTurnoDialog:
         
         if not turnos_fecha:
             self.canvas_turnos.create_text(200, 50, text="No hay turnos disponibles para esta fecha", 
-                                          font=("Arial", 10), fill="red")
+                                          font=FUENTES["texto"], fill=PALETA["texto_secundario"])
             return
         
         # Configurar canvas
@@ -360,17 +368,21 @@ class ProgramarTurnoDialog:
         x_inicio = 20
         ancho_celda = 140
         alto_celda = 50
+        # Colores de horario libre y ocupado: quedan como estaban hasta el
+        # rediseño de esta pantalla (excepción de RF-10 de la spec 001).
+        libre = COLORES_HORARIO_PROVISORIOS["libre"]
+        ocupado = COLORES_HORARIO_PROVISORIOS["ocupado"]
         
         # Encabezados
         consultorios = sorted(set(t['consultorio'] for t in turnos_fecha))
         self.canvas_turnos.create_text(x_inicio - 10, y_inicio + 15, text="Hora", 
-                                      font=("Arial", 9, "bold"), anchor="w")
+                                      font=FUENTES["etiqueta"], fill=PALETA["texto"], anchor="w")
         
         for i, cons in enumerate(consultorios):
             x = x_inicio + (i + 1) * ancho_celda
             self.canvas_turnos.create_text(x + ancho_celda // 2, y_inicio + 15, 
                                           text=f"Consultorio #{cons}", 
-                                          font=("Arial", 8, "bold"))
+                                          font=FUENTES["etiqueta"], fill=PALETA["texto"])
         
         # Horarios únicos
         horarios = sorted(set(str(t['hora_inicio']) for t in turnos_fecha))
@@ -380,7 +392,7 @@ class ProgramarTurnoDialog:
         for hora in horarios:
             # Etiqueta de hora
             self.canvas_turnos.create_text(x_inicio - 10, y + alto_celda // 2, 
-                                          text=hora[:5], font=("Arial", 8), anchor="w")
+                                          text=hora[:5], font=FUENTES["texto"], fill=PALETA["texto"], anchor="w")
             
             for i, cons in enumerate(consultorios):
                 x = x_inicio + (i + 1) * ancho_celda
@@ -391,9 +403,9 @@ class ProgramarTurnoDialog:
                 if turno:
                     # Botón disponible (verde)
                     btn_id = self.canvas_turnos.create_rectangle(x, y, x + ancho_celda - 5, y + alto_celda - 5,
-                                                                 fill="#90EE90", outline="green", width=2)
+                                                                 fill=libre["relleno"], outline=libre["borde"], width=2)
                     texto_id = self.canvas_turnos.create_text(x + ancho_celda // 2 - 2, y + alto_celda // 2,
-                                                             text="✓\nDisponible", font=("Arial", 8), fill="darkgreen")
+                                                             text="✓\nDisponible", font=FUENTES["texto"], fill=libre["texto"])
                     
                     self.turnos_buttons[btn_id] = turno
                     self.canvas_turnos.tag_bind(btn_id, "<Button-1>", 
@@ -403,9 +415,9 @@ class ProgramarTurnoDialog:
                 else:
                     # Celda vacía (gris)
                     self.canvas_turnos.create_rectangle(x, y, x + ancho_celda - 5, y + alto_celda - 5,
-                                                       fill="#CCCCCC", outline="gray", width=1)
+                                                       fill=ocupado["relleno"], outline=ocupado["borde"], width=1)
                     self.canvas_turnos.create_text(x + ancho_celda // 2 - 2, y + alto_celda // 2,
-                                                  text="✗\nOcupado", font=("Arial", 8), fill="gray")
+                                                  text="✗\nOcupado", font=FUENTES["texto"], fill=ocupado["texto"])
             
             y += alto_celda
         
@@ -433,7 +445,7 @@ class ProgramarTurnoDialog:
         frame_busqueda = ttk.LabelFrame(self.frame_paso, text="Buscar Paciente", padding=10)
         frame_busqueda.pack(fill="x", pady=(0, 10))
         
-        ttk.Label(frame_busqueda, text="Buscar por nombre o ID:", font=("Arial", 9)).grid(row=0, column=0, sticky="w")
+        ttk.Label(frame_busqueda, text="Buscar por nombre o ID:", font=FUENTES["texto"]).grid(row=0, column=0, sticky="w")
         
         self.entry_busqueda = ttk.Entry(frame_busqueda, width=40)
         self.entry_busqueda.grid(row=0, column=1, sticky="ew", padx=(10, 0))
@@ -444,12 +456,12 @@ class ProgramarTurnoDialog:
         frame_paciente = ttk.LabelFrame(self.frame_paso, text="Pacientes", padding=10)
         frame_paciente.pack(fill="both", expand=True, pady=(0, 10))
         
-        ttk.Label(frame_paciente, text="Selecciona paciente:", font=("Arial", 9)).pack(anchor="w")
+        ttk.Label(frame_paciente, text="Selecciona paciente:", font=FUENTES["texto"]).pack(anchor="w")
         
         scrollbar_pac = ttk.Scrollbar(frame_paciente)
         scrollbar_pac.pack(side="right", fill="y")
         
-        self.listbox_pacientes = tk.Listbox(frame_paciente, yscrollcommand=scrollbar_pac.set, height=8, font=("Arial", 9))
+        self.listbox_pacientes = tk.Listbox(frame_paciente, yscrollcommand=scrollbar_pac.set, height=8, **OPCIONES_LISTA)
         scrollbar_pac.config(command=self.listbox_pacientes.yview)
         self.listbox_pacientes.pack(fill="both", expand=True, pady=5)
         self.listbox_pacientes.bind("<<ListboxSelect>>", lambda e: self._seleccionar_paciente_listbox())
@@ -466,9 +478,9 @@ class ProgramarTurnoDialog:
         frame_obs = ttk.LabelFrame(self.frame_paso, text="Observaciones", padding=10)
         frame_obs.pack(fill="both", expand=True, pady=(0, 10))
         
-        ttk.Label(frame_obs, text="Observaciones (opcional):", font=("Arial", 9)).pack(anchor="w")
+        ttk.Label(frame_obs, text="Observaciones (opcional):", font=FUENTES["texto"]).pack(anchor="w")
         
-        self.text_observaciones = tk.Text(frame_obs, height=4, width=50, font=("Arial", 9))
+        self.text_observaciones = tk.Text(frame_obs, height=4, width=50, **OPCIONES_TEXTO_MULTILINEA)
         self.text_observaciones.pack(fill="both", expand=True)
         
         frame_resumen = ttk.LabelFrame(self.frame_paso, text="Resumen", padding=10)
@@ -480,7 +492,7 @@ Fecha: {self.turno_seleccionado['fecha']}
 Horario: {self.turno_seleccionado['hora_inicio']} - {self.turno_seleccionado['hora_fin']}
 Consultorio: #{self.turno_seleccionado['consultorio']}"""
         
-        ttk.Label(frame_resumen, text=resumen_text, font=("Arial", 9), justify="left").pack(anchor="w")
+        ttk.Label(frame_resumen, text=resumen_text, font=FUENTES["texto"], justify="left").pack(anchor="w")
         
         self._actualizar_botones(
             btn_siguiente=lambda: self._confirmar_programacion(),
@@ -561,4 +573,4 @@ Consultorio: #{self.turno_seleccionado['consultorio']}"""
             ttk.Button(right_frame, text="Cancelar", command=self.window.destroy).pack(side="left", padx=5)
         
         if btn_siguiente:
-            ttk.Button(right_frame, text=texto_siguiente + " →", command=btn_siguiente).pack(side="left", padx=5)
+            tb.Button(right_frame, text=texto_siguiente + " →", command=btn_siguiente, bootstyle="primary").pack(side="left", padx=5)
