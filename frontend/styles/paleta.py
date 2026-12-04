@@ -33,6 +33,20 @@ PALETA = {
     "foco": "#0F6E78",                   # indicador de foco en elementos sin relleno de color
     "bordes": "#D9E2E7",                 # no se usa para texto
     "destructivo": "#B42318",            # solo para acciones que destruyen o cancelan datos
+    # Color del texto de cada fila de la tabla de Turnos según el estado del
+    # turno (spec 002). Cancelado usa el mismo rojo que Destructivo.
+    "estado_programado": "#1F5FAD",
+    "estado_atendido": "#1E6B3A",
+    "estado_cancelado": "#B42318",
+    "estado_inasistencia": "#8A4B08",
+}
+
+# Estado del turno (como lo guarda la base) -> color del texto de su fila.
+COLORES_ESTADO_TURNO = {
+    "Programado": PALETA["estado_programado"],
+    "Atendido": PALETA["estado_atendido"],
+    "Cancelado": PALETA["estado_cancelado"],
+    "Inasistencia": PALETA["estado_inasistencia"],
 }
 
 # Pares (texto, fondo) que usa la app. Cada uno tiene que llegar a 4,5:1 (RF-12).
@@ -51,6 +65,17 @@ PARES_TEXTO_FONDO = [
     (PALETA["texto_deshabilitado"], PALETA["fondo"]),
 ]
 
+# Pares (color de estado, fondo) de la tabla de Turnos: cada color de estado
+# sobre la superficie, la fila elegida y la fila bajo el mouse, porque el
+# texto conserva su color en los tres casos (spec 002, RF-18 y RF-19). Son 12
+# y también tienen que llegar a 4,5:1. Van aparte de PARES_TEXTO_FONDO, que
+# son los de la spec 001.
+PARES_ESTADO_TURNO = [
+    (color, PALETA[fondo])
+    for color in COLORES_ESTADO_TURNO.values()
+    for fondo in ("superficie", "fila_seleccionada", "fila_hover")
+]
+
 # Pares (indicador de foco, color sobre el que se dibuja). El indicador no es
 # texto: alcanza con 3:1 (RF-13). En los botones rellenos va blanco porque el
 # color principal sobre el botón principal no se vería.
@@ -62,7 +87,7 @@ PARES_FOCO = [
     (PALETA["blanco"], PALETA["barra_lateral"]),
 ]
 
-# Excepción de RF-10, hasta la spec 002: los colores que hoy indican si un
+# Excepción de RF-10, hasta la spec 005: los colores que hoy indican si un
 # horario está libre u ocupado en Programar turno. Se copian tal cual de
 # `programar_turno_dialog.py` y no forman parte de la paleta.
 COLORES_HORARIO_PROVISORIOS = {

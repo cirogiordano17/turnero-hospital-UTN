@@ -9,7 +9,7 @@ from tkinter import font as tkfont
 from ttkbootstrap import Style
 from ttkbootstrap.style.theme import ThemeDefinition
 
-from .paleta import FUENTES, PALETA
+from .paleta import COLORES_ESTADO_TURNO, FUENTES, PALETA
 
 NOMBRE_TEMA = "clinica_serena"
 
@@ -116,6 +116,12 @@ def _aplicar_estilos_propios(estilo):
     # Indicador de foco de las tablas (RF-13): el borde pasa al color de foco,
     # igual que en los campos de texto. Sin esto el borde no cambiaba.
     estilo.map("Treeview", bordercolor=[("focus", PALETA["foco"])])
+    # Tabla de Turnos con el texto de cada fila en el color de su estado
+    # (spec 002, RF-18). Toma de "Treeview" la altura de fila, el fondo de la
+    # fila elegida y el borde de foco. Solo cambia el color del texto: no
+    # tiene uno para la fila elegida, porque en Tk ese color del estilo se
+    # impone al de la etiqueta de la fila y el estado dejaría de verse.
+    estilo.map("Estados.Treeview", foreground=[("disabled", PALETA["texto_deshabilitado"])])
 
     # Barra lateral: sección inactiva y sección activa. El indicador de foco
     # va blanco porque se dibuja sobre el relleno de color (RF-13).
@@ -275,3 +281,27 @@ def _quitar_etiqueta(tabla, fila):
     """Quita la etiqueta de "fila bajo el mouse" de `fila`, sin tocar las otras."""
     etiquetas = [e for e in (tabla.item(fila, "tags") or ()) if e != ETIQUETA_BAJO_MOUSE]
     tabla.item(fila, tags=etiquetas)
+
+
+def etiqueta_estado(estado):
+    """
+    Nombre de la etiqueta que pinta una fila de Turnos con el color de
+    `estado` ("estado_Programado", por ejemplo). Si el estado no tiene color
+    en la paleta devuelve None y la fila queda con el texto normal.
+    """
+    if estado not in COLORES_ESTADO_TURNO:
+        return None
+    return f"estado_{estado}"
+
+
+def activar_colores_por_estado(tabla):
+    """
+    Prepara `tabla` (una Treeview de ttk) para mostrar el texto de cada fila
+    con el color de su estado: le pone el estilo "Estados.Treeview" y define
+    una etiqueta por estado. Después, cada fila tiene que llevar la etiqueta
+    que devuelve `etiqueta_estado`. Se llama una vez, después de crear la
+    tabla.
+    """
+    tabla.configure(style="Estados.Treeview")
+    for estado, color in COLORES_ESTADO_TURNO.items():
+        tabla.tag_configure(etiqueta_estado(estado), foreground=color)

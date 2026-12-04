@@ -1,5 +1,6 @@
 """
-Tests de la paleta "Clínica serena" (spec 001, RF-10, RF-12, RF-13, RF-14).
+Tests de la paleta "Clínica serena" (spec 001, RF-10, RF-12, RF-13, RF-14;
+spec 002, RF-19 y RF-20 para los colores por estado del turno).
 
 Importan `frontend/styles/paleta.py`, que no usa Tkinter. El test de los
 colores del tema importa además `frontend/styles/theme.py` (que carga
@@ -8,10 +9,12 @@ ttkbootstrap), pero tampoco abre ninguna ventana.
 import pytest
 
 from frontend.styles.paleta import (
+    COLORES_ESTADO_TURNO,
     COLORES_HORARIO_PROVISORIOS,
     FAMILIA,
     FUENTES,
     PALETA,
+    PARES_ESTADO_TURNO,
     PARES_FOCO,
     PARES_TEXTO_FONDO,
     contraste,
@@ -26,6 +29,21 @@ PARES_FOCO_DE_LA_SPEC = {
     ("#FFFFFF", "#0F6E78"),
     ("#FFFFFF", "#B42318"),
     ("#FFFFFF", "#0B3B4F"),
+}
+
+
+# Colores por estado del turno y sus pares, tal como figuran en la spec 002
+# (tablas "Colores por estado del turno" y "Pares de texto y fondo nuevos").
+COLORES_ESTADO_DE_LA_SPEC = {
+    "Programado": "#1F5FAD",
+    "Atendido": "#1E6B3A",
+    "Cancelado": "#B42318",
+    "Inasistencia": "#8A4B08",
+}
+PARES_ESTADO_DE_LA_SPEC = {
+    (color, fondo)
+    for color in COLORES_ESTADO_DE_LA_SPEC.values()
+    for fondo in ("#FFFFFF", "#D7ECEE", "#EEF3F5")
 }
 
 
@@ -83,7 +101,27 @@ def test_paleta_valores_de_la_spec():
     assert set(PALETA.values()) == {
         "#0B3B4F", "#B8C7D1", "#0F6E78", "#FFFFFF", "#F5F7F8", "#1F2933",
         "#52606D", "#66717E", "#D7ECEE", "#EEF3F5", "#D9E2E7", "#B42318",
+        # Colores por estado del turno (spec 002). Cancelado usa el mismo
+        # valor que Destructivo (#B42318), que ya está arriba.
+        "#1F5FAD", "#1E6B3A", "#8A4B08",
     }
+
+
+def test_pares_estado_turno():
+    """
+    RF-19 y RF-20 (spec 002): los cuatro colores de estado están en la paleta
+    con los valores de la spec, y los 12 pares (cada color sobre la
+    superficie, la fila elegida y la fila bajo el mouse) son los de la spec y
+    llegan a 4,5:1.
+    """
+    assert COLORES_ESTADO_TURNO == COLORES_ESTADO_DE_LA_SPEC
+    colores = set(PALETA.values())
+    for color in COLORES_ESTADO_TURNO.values():
+        assert color in colores, color
+    assert len(PARES_ESTADO_TURNO) == 12
+    assert set(PARES_ESTADO_TURNO) == PARES_ESTADO_DE_LA_SPEC
+    for texto, fondo in PARES_ESTADO_TURNO:
+        assert contraste(texto, fondo) >= 4.5, f"{texto} sobre {fondo}"
 
 
 def test_colores_horario_provisorios_fuera_de_la_paleta():

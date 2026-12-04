@@ -12,14 +12,16 @@ from tkinter import ttk
 import pytest
 
 from frontend.main_window import MarcoPrincipal, tamano_minimo, texto_fecha
-from frontend.styles.paleta import PALETA
+from frontend.styles.paleta import COLORES_ESTADO_TURNO, PALETA
 from frontend.styles.theme import (
     ETIQUETA_BAJO_MOUSE,
     NOMBRE_TEMA,
     _marcar_fila_bajo_mouse,
     _sacar_fila_bajo_mouse,
+    activar_colores_por_estado,
     activar_fila_bajo_mouse,
     aplicar_tema,
+    etiqueta_estado,
 )
 
 
@@ -64,18 +66,25 @@ def test_aplicar_tema_dos_veces(raiz):
 
 def test_boton_deshabilitado_con_paleta(raiz):
     """
-    RF-10 y RF-12: el botón deshabilitado (base y principal) usa colores de la
-    paleta, con un par texto/fondo de la tabla de contraste.
+    RF-10 y RF-12 (spec 001) y RF-3 (spec 002): el botón deshabilitado (base,
+    principal y destructivo) usa colores de la paleta, con un par texto/fondo
+    de la tabla de contraste, sea cual sea su rol.
     """
     import ttkbootstrap as tb
 
     aplicar_tema(raiz)
     estilo = tb.Style()
-    # Crear un botón de cada estilo, por si ttkbootstrap arma el estilo recién
-    # con el primer botón: los colores tienen que seguir siendo los del tema.
-    botones = [tb.Button(raiz, text="a"), tb.Button(raiz, text="b", bootstyle="primary")]
+    # Crear un botón de cada estilo, deshabilitado, por si ttkbootstrap arma
+    # el estilo recién con el primer botón: los colores tienen que seguir
+    # siendo los del tema.
+    botones = [
+        tb.Button(raiz, text="a", state="disabled"),
+        tb.Button(raiz, text="b", bootstyle="primary", state="disabled"),
+        tb.Button(raiz, text="c", bootstyle="danger", state="disabled"),
+    ]
     try:
-        for nombre_estilo in ("TButton", "primary.TButton"):
+        assert botones[2].cget("style") == "danger.TButton"
+        for nombre_estilo in ("TButton", "primary.TButton", "danger.TButton"):
             assert _misma(estilo.lookup(nombre_estilo, "foreground", ["disabled"]),
                           PALETA["texto_deshabilitado"])
             for parte in ("background", "darkcolor", "lightcolor"):
@@ -158,6 +167,58 @@ def test_fila_bajo_mouse(raiz):
         _marcar_fila_bajo_mouse(tabla, filas[1])
         _sacar_fila_bajo_mouse(tabla)
         assert marcadas() == set()
+    finally:
+        tabla.destroy()
+
+
+# --- Colores por estado del turno (spec 002, T6) -----------------------------
+
+def test_etiqueta_estado():
+    """RF-18 (spec 002): cada estado conocido tiene su etiqueta; uno desconocido, ninguna."""
+    assert etiqueta_estado("Programado") == "estado_Programado"
+    assert etiqueta_estado("Atendido") == "estado_Atendido"
+    assert etiqueta_estado("Cancelado") == "estado_Cancelado"
+    assert etiqueta_estado("Inasistencia") == "estado_Inasistencia"
+    assert etiqueta_estado("Otro") is None
+    assert etiqueta_estado(None) is None
+
+
+def test_estilo_estados_treeview(raiz):
+    """
+    RF-18 (spec 002) y RF-13 (spec 001): la tabla con colores por estado usa
+    `Estados.Treeview`, que no fija color de texto para la fila elegida (así
+    se ve el color del estado), y conserva el borde de foco y la altura de
+    fila de las otras tablas. Se revisa después de crear la tabla, por si
+    ttkbootstrap rearma el estilo con el primer widget que lo usa.
+    """
+    import ttkbootstrap as tb
+
+    aplicar_tema(raiz)
+    estilo = tb.Style()
+    # La vista de Turnos usa la tabla de ttk (no la de ttkbootstrap).
+    tabla = ttk.Treeview(raiz, columns=("a",), show="headings")
+    try:
+        activar_colores_por_estado(tabla)
+        raiz.update_idletasks()
+        assert tabla.cget("style") == "Estados.Treeview"
+
+        estados_del_texto = [
+            str(entrada[0]) for entrada in estilo.map("Estados.Treeview", "foreground")
+        ]
+        assert not any("selected" in estado for estado in estados_del_texto)
+        assert _misma(estilo.lookup("Estados.Treeview", "foreground", ["disabled"]),
+                      PALETA["texto_deshabilitado"])
+
+        assert _misma(estilo.lookup("Estados.Treeview", "bordercolor", ["focus"]),
+                      PALETA["foco"])
+        assert str(estilo.lookup("Estados.Treeview", "rowheight")) == str(
+            estilo.lookup("Treeview", "rowheight"))
+        assert str(estilo.lookup("Estados.Treeview", "rowheight")) == "28"
+        assert _misma(estilo.lookup("Estados.Treeview", "background", ["selected"]),
+                      PALETA["fila_seleccionada"])
+
+        for estado, color in COLORES_ESTADO_TURNO.items():
+            assert _misma(tabla.tag_configure(etiqueta_estado(estado), "foreground"), color)
     finally:
         tabla.destroy()
 
