@@ -4,48 +4,51 @@ from tkinter import ttk, messagebox
 import ttkbootstrap as tb
 
 from ..styles.theme import activar_fila_bajo_mouse
+from ..widgets.tabla_acciones import Accion, TablaConAcciones
 from ..controllers.pacientes_controller import PacientesController
 from ..dialogs.crear_paciente_dialog import CrearPacienteDialog
 from ..dialogs.modificar_paciente_dialog import ModificarPacienteDialog
 from ..dialogs.ver_historial_dialog import VerHistorialDialog
 
 
+COLUMNAS = ("id", "nombre", "apellido", "telefono", "nacimiento", "direccion")
+
+
 class PacientesView(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent, padding=12)
         self.ctrl = PacientesController()
-        
-        # Frame superior con botones
+
+        # Fila superior: Crear, Refrescar y la búsqueda, sin recuadro propio (RF-22).
         btn_frame = ttk.Frame(self)
         btn_frame.pack(fill="x", pady=(0, 10))
-        
-        tb.Button(btn_frame, text="➕ Crear Nuevo Paciente", command=self._crear_paciente, bootstyle="primary").pack(side="left")
+
+        self.boton_crear = tb.Button(btn_frame, text="➕ Crear Nuevo Paciente", command=self._crear_paciente, bootstyle="primary")
+        self.boton_crear.pack(side="left")
         ttk.Button(btn_frame, text="🔄 Refrescar", command=self._refresh).pack(side="left", padx=5)
-        
-        # Frame de búsqueda
-        search_frame = ttk.LabelFrame(self, text="Buscar Paciente", padding=10)
-        search_frame.pack(fill="x", pady=(0, 10))
-        
-        ttk.Label(search_frame, text="Buscar por nombre o ID:").pack(side="left")
-        
-        self.entry_busqueda = ttk.Entry(search_frame, width=30)
+
+        ttk.Label(btn_frame, text="Buscar por nombre o ID:").pack(side="left", padx=(15, 0))
+
+        self.entry_busqueda = ttk.Entry(btn_frame, width=30)
         self.entry_busqueda.pack(side="left", padx=(10, 0))
         self.entry_busqueda.bind("<KeyRelease>", lambda e: self._filtrar_pacientes())
-        
-        ttk.Button(search_frame, text="✕ Limpiar", command=self._limpiar_busqueda).pack(side="left", padx=10)
-        
-        # Tabla de pacientes
+
+        ttk.Button(btn_frame, text="✕ Limpiar", command=self._limpiar_busqueda).pack(side="left", padx=10)
+
+        # Tabla de pacientes, con la barra de acciones arriba.
         tabla_frame = ttk.LabelFrame(self, text="Pacientes Registrados")
         tabla_frame.pack(fill="both", expand=True)
-        
-        # Crear Treeview
-        self.tree = ttk.Treeview(
-            tabla_frame,
-            columns=("id", "nombre", "apellido", "telefono", "nacimiento", "direccion", "acciones"),
-            show="headings",
-            height=14
-        )
-        
+
+        # La barra se crea antes que la tabla: así Tab pasa primero por sus
+        # botones y después por la tabla (RF-14).
+        barra = ttk.Frame(tabla_frame)
+        barra.pack(fill="x", padx=8, pady=(5, 5))
+
+        lista_frame = ttk.Frame(tabla_frame)
+        lista_frame.pack(fill="both", expand=True)
+
+        self.tree = ttk.Treeview(lista_frame, columns=COLUMNAS, show="headings", height=14)
+
         headers = [
             ("id", "Nro Paciente", 80),
             ("nombre", "Nombre", 120),
@@ -53,30 +56,39 @@ class PacientesView(ttk.Frame):
             ("telefono", "Teléfono", 100),
             ("nacimiento", "Nacimiento", 100),
             ("direccion", "Dirección", 150),
-            ("acciones", "Acciones", 230)
         ]
-        
+
         for col, text, width in headers:
             self.tree.heading(col, text=text)
             self.tree.column(col, width=width)
-        
-        scrollbar = ttk.Scrollbar(tabla_frame, orient="vertical", command=self.tree.yview)
+
+        scrollbar = ttk.Scrollbar(lista_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscroll=scrollbar.set)
-        
+
         self.tree.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
-        
-        # Bind para detectar clicks en la columna de acciones
-        self.tree.bind("<Button-1>", self._on_tree_click)
+
         # Pinta la fila que está bajo el mouse (solo apariencia).
         activar_fila_bajo_mouse(self.tree)
-        
+
+        self.tabla_acciones = TablaConAcciones(
+            self.tree,
+            barra,
+            [
+                Accion("Modificar", self._modificar_paciente, estilo="primary"),
+                Accion("Historial", self._ver_historial_paciente),
+                Accion("Dar de baja", self._dar_de_baja_paciente, estilo="danger"),
+            ],
+            principal=0,
+            baja=2,
+        )
+
         # Almacenar todos los pacientes
         self.todos_pacientes = []
         self.pacientes_filtrados = []
-        
+
         self._refresh()
-    
+
     def _crear_paciente(self):
         """Abre el diálogo para crear un nuevo paciente"""
         dialog = CrearPacienteDialog(self.winfo_toplevel(), self.ctrl)
@@ -104,88 +116,36 @@ class PacientesView(ttk.Frame):
         self._repoblar_tabla()
     
     def _repoblar_tabla(self):
-        """Repuebla la tabla con los pacientes filtrados"""
-        for item in self.tree.get_children():
-            self.tree.delete(item)
-        
-        for p in self.pacientes_filtrados:
-            self.tree.insert("", "end", values=(
-                p["id"],
-                p["nombre"],
-                p["apellido"],
-                p["telefono"],
-                p["nacimiento"],
-                p["direccion"],
-                "✏️ Modificar | 👁️ Historial | 🗑️ Baja"
-            ))
-    
-    def _on_tree_click(self, event):
-        """Maneja clicks en la tabla"""
-        try:
-            item = self.tree.identify("item", event.x, event.y)
-            if not item:
-                return
-            
-            # Obtener el ancho de cada columna para detectar qué columna se clickeó
-            col_num = 0
-            col_x = 0
-            
-            # Usar los IDs de columna definidos en el Treeview
-            for i, col in enumerate(["id", "nombre", "apellido", "telefono", "nacimiento", "direccion", "acciones"]):
-                col_width = self.tree.column(col, "width")
-                if event.x < col_x + col_width:
-                    col_num = i
-                    break
-                col_x += col_width
-            
-            # Si es la columna de acciones (columna 6)
-            if col_num == 6:
-                valores = self.tree.item(item)["values"]
-                id_paciente = valores[0]
-                nombre = valores[1]
-                apellido = valores[2]
-                telefono = valores[3]
-                nacimiento = valores[4]
-                direccion = valores[5]
-                
-                # Obtener el ancho relativo de la columna de acciones
-                acciones_col_width = self.tree.column("acciones", "width")
-                acciones_col_x = col_x
-                
-                # Dividir en tres secciones
-                sec1 = acciones_col_x + (acciones_col_width / 3)
-                sec2 = acciones_col_x + (acciones_col_width * 2 / 3)
-                
-                if event.x < sec1:
-                    # Modificar
-                    paciente_data = {
-                        "id_paciente": id_paciente,
-                        "nombre": nombre,
-                        "apellido": apellido,
-                        "telefono": telefono,
-                        "nacimiento": nacimiento,
-                        "direccion": direccion
-                    }
-                    
-                    dialog = ModificarPacienteDialog(self.winfo_toplevel(), self.ctrl, paciente_data)
-                    self.winfo_toplevel().wait_window(dialog.window)
-                    self._refresh()
-                
-                elif event.x < sec2:
-                    # Ver Historial
-                    self._ver_historial_paciente(id_paciente, nombre, apellido)
-                
-                else:
-                    # Dar de Baja
-                    self._dar_de_baja_paciente(id_paciente, nombre, apellido)
-        
-        except Exception as e:
-            print(f"[ERROR] Error en click: {str(e)}")
-            import traceback
-            traceback.print_exc()
-    
-    def _ver_historial_paciente(self, id_paciente, nombre, apellido):
+        """Repuebla la tabla con los pacientes filtrados; la fila elegida se conserva si sigue (RF-16)."""
+        self.tabla_acciones.recargar([
+            (p["id"], (p["id"], p["nombre"], p["apellido"], p["telefono"], p["nacimiento"], p["direccion"]), ())
+            for p in self.pacientes_filtrados
+        ])
+
+    @staticmethod
+    def _datos_de_fila(fila):
+        """Arma los datos del paciente con los valores de la fila elegida."""
+        id_paciente, nombre, apellido, telefono, nacimiento, direccion = fila
+        return {
+            "id_paciente": int(id_paciente),
+            "nombre": nombre,
+            "apellido": apellido,
+            "telefono": telefono,
+            "nacimiento": nacimiento,
+            "direccion": direccion,
+        }
+
+    def _modificar_paciente(self, fila):
+        """Abre el diálogo para modificar el paciente"""
+        paciente_data = self._datos_de_fila(fila)
+        dialog = ModificarPacienteDialog(self.winfo_toplevel(), self.ctrl, paciente_data)
+        self.winfo_toplevel().wait_window(dialog.window)
+        self._refresh()
+
+    def _ver_historial_paciente(self, fila):
         """Abre el diálogo para ver el historial del paciente"""
+        paciente = self._datos_de_fila(fila)
+        id_paciente, nombre, apellido = paciente["id_paciente"], paciente["nombre"], paciente["apellido"]
         historial = self.ctrl.obtener_historial(id_paciente)
         
         if not historial:
@@ -195,8 +155,10 @@ class PacientesView(ttk.Frame):
         dialog = VerHistorialDialog(self.winfo_toplevel(), nombre, apellido, historial)
         self.winfo_toplevel().wait_window(dialog.window)
     
-    def _dar_de_baja_paciente(self, id_paciente, nombre, apellido):
+    def _dar_de_baja_paciente(self, fila):
         """Da de baja un paciente"""
+        paciente = self._datos_de_fila(fila)
+        id_paciente, nombre, apellido = paciente["id_paciente"], paciente["nombre"], paciente["apellido"]
         respuesta = messagebox.askyesno(
             "Confirmar",
             f"¿Deseas dar de baja a {nombre} {apellido}?"

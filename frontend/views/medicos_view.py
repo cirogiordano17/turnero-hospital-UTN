@@ -15,70 +15,68 @@ import ttkbootstrap as tb
 
 from ..styles.paleta import FUENTES
 from ..styles.theme import activar_fila_bajo_mouse
+from ..widgets.tabla_acciones import Accion, TablaConAcciones
+
+
+COLUMNAS = ("matricula", "nombre", "apellido", "telefono", "email", "fecha_alta", "especialidades")
 
 
 class MedicosView(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent, padding=12)
         self.ctrl = MedicosController()
-        
-        # Frame superior con botones
+
+        # Fila superior: Crear, Refrescar, la búsqueda y el filtro por
+        # especialidad, sin recuadro propio (RF-22). Para que la fila entre
+        # completa en la ventana mínima (RF-23), los campos son más angostos,
+        # los rótulos son los cortos de la spec y los márgenes, más chicos.
         btn_frame = ttk.Frame(self)
         btn_frame.pack(fill="x", pady=(0, 10))
-        
-        tb.Button(btn_frame, text="➕ Crear Nuevo Médico", command=self._crear_medico, bootstyle="primary").pack(side="left")
+
+        self.boton_crear = tb.Button(btn_frame, text="➕ Crear Nuevo Médico", command=self._crear_medico, bootstyle="primary")
+        self.boton_crear.pack(side="left")
         ttk.Button(btn_frame, text="🔄 Refrescar", command=self._refresh).pack(side="left", padx=5)
-        
-        # Frame de búsqueda
-        search_frame = ttk.LabelFrame(self, text="Buscar Médico", padding=10)
-        search_frame.pack(fill="x", pady=(0, 10))
-        
-        # Fila 1: Búsqueda por texto
-        ttk.Label(search_frame, text="Buscar por nombre o matrícula:").grid(row=0, column=0, sticky="w", pady=(0, 5))
-        
-        self.entry_busqueda = ttk.Entry(search_frame, width=30)
-        self.entry_busqueda.grid(row=0, column=1, sticky="ew", padx=(10, 5), pady=(0, 5))
+
+        ttk.Label(btn_frame, text="Buscar:").pack(side="left", padx=(10, 0))
+
+        self.entry_busqueda = ttk.Entry(btn_frame, width=20)
+        self.entry_busqueda.pack(side="left", padx=(5, 0))
         self.entry_busqueda.bind("<KeyRelease>", lambda e: self._filtrar_medicos())
-        
-        ttk.Button(search_frame, text="✕ Limpiar", command=self._limpiar_busqueda).grid(row=0, column=2, padx=(0, 0), pady=(0, 5))
-        
-        # Fila 2: Filtro por especialidad
-        ttk.Label(search_frame, text="Filtrar por especialidad:").grid(row=1, column=0, sticky="w", pady=(5, 0))
-        
+
+        ttk.Button(btn_frame, text="✕ Limpiar", command=self._limpiar_busqueda).pack(side="left", padx=(5, 0))
+
+        ttk.Label(btn_frame, text="Especialidad:").pack(side="left", padx=(10, 0))
+
         self.especialidad_var = tk.StringVar(value="Todas")
-        
+
         self.combo_especialidad = ttk.Combobox(
-            search_frame,
+            btn_frame,
             textvariable=self.especialidad_var,
             values=["Todas"],
             state="readonly",
-            width=27
+            width=18
         )
-        self.combo_especialidad.grid(row=1, column=1, sticky="ew", padx=(10, 5), pady=(5, 0))
+        self.combo_especialidad.pack(side="left", padx=(5, 0))
         self.combo_especialidad.bind("<<ComboboxSelected>>", lambda e: self._filtrar_medicos())
-        
-        ttk.Button(search_frame, text="↻ Todas", command=self._resetear_especialidad).grid(row=1, column=2, padx=(0, 0), pady=(5, 0))
-        
-        search_frame.columnconfigure(1, weight=1)
-        
-        # Tabla de médicos
+
+        ttk.Button(btn_frame, text="↻ Todas", command=self._resetear_especialidad).pack(side="left", padx=(5, 0))
+
+        # Tabla de médicos, con la barra de acciones arriba.
         tabla_frame = ttk.LabelFrame(self, text="Médicos Registrados")
         tabla_frame.pack(fill="both", expand=True)
-        
-        # Label contador
-        self.label_contador = ttk.Label(tabla_frame, text="", font=FUENTES["texto"])
-        self.label_contador.pack(anchor="w", padx=10, pady=(5, 0))
-        
-        # Crear Treeview. height es la cantidad de filas que pide al abrir;
-        # con 11 la sección entra completa en 1366×768 (RF-19). Si sobra
-        # lugar, la tabla crece.
-        self.tree = ttk.Treeview(
-            tabla_frame,
-            columns=("matricula", "nombre", "apellido", "telefono", "email", "fecha_alta", "especialidades", "acciones"),
-            show="headings",
-            height=11
-        )
-        
+
+        # La barra se crea antes que la tabla: así Tab pasa primero por sus
+        # botones y después por la tabla (RF-14).
+        barra = ttk.Frame(tabla_frame)
+        barra.pack(fill="x", padx=8, pady=(5, 5))
+
+        lista_frame = ttk.Frame(tabla_frame)
+        lista_frame.pack(fill="both", expand=True)
+
+        # height es la cantidad de filas que pide al abrir; si sobra lugar,
+        # la tabla crece.
+        self.tree = ttk.Treeview(lista_frame, columns=COLUMNAS, show="headings", height=11)
+
         headers = [
             ("matricula", "Matrícula", 70),
             ("nombre", "Nombre", 100),
@@ -87,29 +85,41 @@ class MedicosView(ttk.Frame):
             ("email", "Email", 140),
             ("fecha_alta", "Fecha Alta", 90),
             ("especialidades", "Especialidades", 180),
-            ("acciones", "Acciones", 180)
         ]
-        
+
         for col, text, width in headers:
             self.tree.heading(col, text=text)
             self.tree.column(col, width=width)
-        
-        scrollbar = ttk.Scrollbar(tabla_frame, orient="vertical", command=self.tree.yview)
+
+        scrollbar = ttk.Scrollbar(lista_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscroll=scrollbar.set)
-        
-        self.tree.pack(side="left", fill="both", expand=True, padx=(10, 0), pady=(5, 10))
-        scrollbar.pack(side="right", fill="y", pady=(5, 10))
-        
-        # Bind para detectar clicks en la columna de acciones
-        self.tree.bind("<Button-1>", self._on_tree_click)
+
+        self.tree.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side="right", fill="y")
+
         # Pinta la fila que está bajo el mouse (solo apariencia).
         activar_fila_bajo_mouse(self.tree)
-        
+
+        self.tabla_acciones = TablaConAcciones(
+            self.tree,
+            barra,
+            [
+                Accion("Modificar", self._modificar_medico, estilo="primary"),
+                Accion("Dar de baja", self._dar_de_baja_medico, estilo="danger"),
+            ],
+            principal=0,
+            baja=1,
+        )
+
+        # Contador de médicos, a la derecha de la barra de acciones.
+        self.label_contador = ttk.Label(barra, text="", font=FUENTES["texto"])
+        self.label_contador.pack(side="right")
+
         # Almacenar todos los médicos
         self.todos_medicos = []
         self.medicos_filtrados = []
         self.especialidades_disponibles = []
-        
+
         self._refresh()  # también carga la lista de especialidades del filtro
 
     def al_mostrar(self):
@@ -177,95 +187,48 @@ class MedicosView(ttk.Frame):
         self._repoblar_tabla()
     
     def _repoblar_tabla(self):
-        """Repuebla la tabla con los médicos filtrados"""
-        for item in self.tree.get_children():
-            self.tree.delete(item)
-        
-        for m in self.medicos_filtrados:
-            especialidades_str = m.get('especialidades', 'Sin especialidad')
-            
-            self.tree.insert("", "end", values=(
-                m["matricula"],
-                m["nombre"],
-                m["apellido"],
-                m["telefono"],
-                m["email"],
-                m["fecha_alta"],
-                especialidades_str,
-                "✏️ Modificar | 🗑️ Dar de Baja"
-            ))
-        
+        """Repuebla la tabla con los médicos filtrados; la fila elegida se conserva si sigue (RF-16)."""
+        self.tabla_acciones.recargar([
+            (m["matricula"],
+             (m["matricula"], m["nombre"], m["apellido"], m["telefono"], m["email"], m["fecha_alta"],
+              m.get('especialidades', 'Sin especialidad')),
+             ())
+            for m in self.medicos_filtrados
+        ])
+
         # Actualizar contador
         total = len(self.todos_medicos)
         mostrados = len(self.medicos_filtrados)
-        
+
         if mostrados == total:
             self.label_contador.config(text=f"Mostrando {mostrados} médico(s)")
         else:
             self.label_contador.config(text=f"Mostrando {mostrados} de {total} médico(s)")
-    
-    def _on_tree_click(self, event):
-        """Maneja clicks en la tabla"""
-        try:
-            item = self.tree.identify("item", event.x, event.y)
-            if not item:
-                return
-            
-            # Obtener el ancho de cada columna para detectar qué columna se clickeó
-            col_num = 0
-            col_x = 0
-            
-            # Usar los IDs de columna definidos en el Treeview
-            for i, col in enumerate(["matricula", "nombre", "apellido", "telefono", "email", "fecha_alta", "especialidades", "acciones"]):
-                col_width = self.tree.column(col, "width")
-                if event.x < col_x + col_width:
-                    col_num = i
-                    break
-                col_x += col_width
-            
-            # Si es la columna de acciones (columna 7)
-            if col_num == 7:
-                valores = self.tree.item(item)["values"]
-                matricula = valores[0]
-                nombre = valores[1]
-                apellido = valores[2]
-                telefono = valores[3]
-                email = valores[4]
-                fecha_alta = valores[5]
-                
-                # Determinar si se clickeó en "Modificar" o "Dar de Baja"
-                # Obtener el ancho relativo de la columna de acciones
-                acciones_col_width = self.tree.column("acciones", "width")
-                acciones_col_x = col_x
-                
-                # Dividir en dos mitades
-                mitad = acciones_col_x + (acciones_col_width / 2)
-                
-                if event.x < mitad:
-                    # Modificar
-                    medico_data = {
-                        "matricula": matricula,
-                        "nombre": nombre,
-                        "apellido": apellido,
-                        "telefono": telefono,
-                        "email": email,
-                        "fecha_alta": fecha_alta
-                    }
-                    
-                    dialog = ModificarMedicoDialog(self.winfo_toplevel(), self.ctrl, medico_data)
-                    self.winfo_toplevel().wait_window(dialog.window)
-                    self._refresh()
-                else:
-                    # Dar de Baja
-                    self._dar_de_baja_medico(matricula, nombre, apellido)
-        
-        except Exception as e:
-            print(f"[ERROR] Error en click: {str(e)}")
-            import traceback
-            traceback.print_exc()
-    
-    def _dar_de_baja_medico(self, matricula, nombre, apellido):
+
+    @staticmethod
+    def _datos_de_fila(fila):
+        """Arma los datos del médico con los valores de la fila elegida."""
+        matricula, nombre, apellido, telefono, email, fecha_alta, _especialidades = fila
+        return {
+            "matricula": int(matricula),
+            "nombre": nombre,
+            "apellido": apellido,
+            "telefono": telefono,
+            "email": email,
+            "fecha_alta": fecha_alta,
+        }
+
+    def _modificar_medico(self, fila):
+        """Abre el diálogo para modificar el médico"""
+        medico_data = self._datos_de_fila(fila)
+        dialog = ModificarMedicoDialog(self.winfo_toplevel(), self.ctrl, medico_data)
+        self.winfo_toplevel().wait_window(dialog.window)
+        self._refresh()
+
+    def _dar_de_baja_medico(self, fila):
         """Da de baja un médico"""
+        medico = self._datos_de_fila(fila)
+        matricula, nombre, apellido = medico["matricula"], medico["nombre"], medico["apellido"]
         respuesta = messagebox.askyesno(
             "Confirmar",
             f"¿Deseas dar de baja a {nombre} {apellido}?"
