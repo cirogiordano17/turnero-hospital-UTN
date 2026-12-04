@@ -22,9 +22,11 @@ CREATE TABLE especialidad (
   id_especialidad INT NOT NULL AUTO_INCREMENT,
   nombre VARCHAR(100) NOT NULL,
   descripcion TEXT,
+  activo TINYINT(1) DEFAULT '1',
   fecha_creacion TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id_especialidad),
-  UNIQUE KEY (nombre)
+  UNIQUE KEY (nombre),
+  KEY idx_activo (activo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- ============================================================
