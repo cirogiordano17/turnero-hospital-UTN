@@ -1,9 +1,9 @@
 """
 Tests de la ventana principal y del tema (spec 001).
 
-Los que necesitan pantalla usan una sola ventana raíz por archivo (oculta),
-porque cada ventana raíz nueva crea su propio estilo. Si no hay pantalla
-(por ejemplo, en un servidor sin escritorio), se saltean.
+Los que necesitan pantalla usan la ventana raíz oculta de `conftest.py`,
+una sola para todos los tests. Si no hay pantalla (por ejemplo, en un
+servidor sin escritorio), se saltean.
 """
 import tkinter as tk
 from datetime import date
@@ -23,21 +23,6 @@ from frontend.styles.theme import (
     aplicar_tema,
     etiqueta_estado,
 )
-
-
-@pytest.fixture(scope="module")
-def raiz():
-    """Una ventana de ttkbootstrap oculta, compartida por los tests del archivo."""
-    import ttkbootstrap as tb
-
-    try:
-        ventana = tb.Window()
-    except tk.TclError:
-        pytest.skip("sin pantalla")
-    ventana.withdraw()
-    aplicar_tema(ventana)
-    yield ventana
-    ventana.destroy()
 
 
 def _misma(color_a, color_b):
@@ -299,7 +284,7 @@ def test_clic_marca_activa(marco):
         assert str(boton.cget("style")) == esperado
 
 
-def test_atajos(marco):
+def test_atajos(marco, visible):
     """RF-3: Alt+1 a Alt+5 muestran la sección 1 a 5, igual que un clic."""
     for numero in (2, 5, 3, 1, 4):
         _atajo(marco.vistas[marco.activa], numero)
