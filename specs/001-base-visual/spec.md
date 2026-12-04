@@ -172,3 +172,6 @@ Ninguna.
   - Motivo: en la prueba técnica (T1), un indicador #0F6E78 sobre el botón principal #0F6E78 no se ve.
   - Agregado del planificador, para que la regla general de 3:1 se cumpla: los botones de la barra lateral también son rellenos y llevan el indicador blanco. Con #0F6E78 sobre #0B3B4F el contraste sería de cerca de 2:1. Se sumó el par #FFFFFF sobre #0B3B4F.
 - 2026-12-03 — Tabla de pares de texto y fondo: dos valores estaban truncados en lugar de redondeados (#1F2933/#FFFFFF da 14,76 → 14,8; #52606D/#FFFFFF da 6,46 → 6,5). No cambia ningún requisito: todos los pares siguen superando 4,5:1. Lo encontró el test de T3.
+- 2026-12-04 — Referencia de tamaño desde la spec 002 (decisión del usuario). Los requisitos de esta spec no cambian.
+  - RF-19 se verificó maximizada a 1366×768 con la escala al 100 %, antes de este cambio.
+  - Desde la spec 002, la referencia de tamaño es la pantalla del equipo de desarrollo: 1920×1080 con la escala al 150 %, en la que la app ve 1280×720. Como es más chica que 1366×768 en ancho y en alto, y la letra se dibuja del mismo tamaño, cubre ese caso: RF-19 se sigue cumpliendo si el contenido entra en la pantalla de referencia (RF-23 y RF-31 de la 002).

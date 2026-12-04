@@ -271,7 +271,7 @@ La fila de Médicos tiene más controles. Al implementarla se mide con `winfo_re
 1. Achicar los campos: entrada de 30 a 20 caracteres, lista de 27 a 18.
 2. Pasar los rótulos a "Buscar:" y "Especialidad:", como permite la tabla "Textos".
 
-El mismo control se hace en las otras tres secciones. La altura pedida de cada tabla (`height`) se revisa para que todo entre en 1366×768 (RF-19 de la 001). Esta spec gana alto en las cuatro secciones: saca un recuadro de búsqueda (en Turnos, dos de filtros) y suma una sola fila de barra.
+El mismo control se hace en las otras tres secciones. La altura pedida de cada tabla (`height`) se revisa para que todo entre en la ventana maximizada en la pantalla de referencia (1280×720 para la app; cubre 1366×768 y RF-19 de la 001). Esta spec gana alto en las cuatro secciones: saca un recuadro de búsqueda (en Turnos, dos de filtros) y suma una sola fila de barra.
 
 ### 5. Baja de especialidades (RF-24 a RF-30, RNF-3)
 `GestorEspecialidad` (`control/`):
@@ -398,7 +398,7 @@ Los que abren ventanas usan una sola ventana raíz oculta por archivo y se salte
 **A mano** (puerta 2 del manifiesto), contra la base descartable `turnero-mysql` (`DB_PORT=3307`) con la migración aplicada. Los pasos que borran o cambian datos no se hacen sobre `hospital_db`.
 - RF-3, RF-14: Tab en las cuatro secciones; un botón habilitado y uno deshabilitado.
 - RF-18: color del texto leído en una fila normal, una elegida y una bajo el mouse.
-- RF-23: los tres casos, con una captura por sección en cada uno. El caso de 150 % es el equipo de desarrollo, que ve 1280×720 por `high_dpi=False`.
+- RF-23: los dos casos, los dos en el equipo de desarrollo (150 %) sin cambiar resolución ni escala: ventana achicada al mínimo (la app la ve de 1100×640) y maximizada (la app ve 1280×720 por `high_dpi=False`), con una captura por sección en cada uno. RF-31: RF-19 de la 001 con la ventana maximizada en el equipo, en las cinco secciones.
 - RF-24, RF-25: en la base, el registro sigue con `activo = 0`. Con un médico dado de baja como único asignado, la baja se acepta.
 - RF-26, RF-27: dar de baja con el filtro de Médicos puesto en esa especialidad, volver a Médicos, abrir Crear médico y Programar turno, y revisar un turno de esa especialidad.
 - RF-29: contar las especialidades activas antes y después de correr la migración sobre una copia con datos.
@@ -448,3 +448,4 @@ Se aprobaron las tres opciones recomendadas:
 
 ## Cambios
 - 2026-12-04 — Plan aprobado por el usuario con las tres decisiones recomendadas (sección "Decididas por el usuario"): archivos nuevos y migración aprobados, con permiso para correrla en `hospital_db` al cerrar; RF-9 registra en `cambio_estado` solo Cancelar turno y No asistió (el resto queda como deuda); las claves foráneas hacia `especialidad` no se tocan.
+- 2026-12-04 — Referencia de tamaño aprobada por el usuario (spec, RF-23 y RF-31): se comprueba en el equipo de desarrollo (1920×1080 al 150 %; la app ve 1280×720) en lugar de 1366×768 al 100 %. La migración 001 se corrió en `hospital_db` el mismo día, después de T4 y antes de T5, a pedido del usuario (6 especialidades antes y después, todas activas).

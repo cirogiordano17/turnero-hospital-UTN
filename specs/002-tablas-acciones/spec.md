@@ -114,12 +114,13 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
 
   CUANDO el usuario elige una opción, EL SISTEMA recarga la tabla con los mismos turnos que hoy muestra esa combinación de filtros. *Se comprueba:* test que elige cada opción y revisa qué filtro se pide; paso manual comparando con la versión anterior.
 - RF-22: EL SISTEMA muestra en Pacientes, Médicos y Especialidades la búsqueda en la misma fila que los botones Crear y Refrescar, sin recuadro propio. En Médicos, la misma fila también tiene el filtro por especialidad y su botón Todas. La búsqueda, Limpiar, el filtro por especialidad y Refrescar se comportan igual que hoy. *Se comprueba:* abriendo cada sección; paso manual buscando y limpiando.
-- RF-23: EL SISTEMA muestra completos, sin cortes, todos los controles de la fila de filtros o búsqueda, todos los botones de la barra de acciones y todas las columnas de cada tabla de sección, sin desplazar la tabla hacia los costados, en estos tres casos:
-  - ventana de 1100×640 con la escala de Windows al 100 %;
-  - ventana maximizada en una pantalla de 1366×768 con la escala al 100 %;
-  - ventana maximizada en el equipo de desarrollo con la escala al 150 % (la app ve una pantalla de 1280×720).
+- RF-23: EL SISTEMA muestra completos, sin cortes, todos los controles de la fila de filtros o búsqueda, todos los botones de la barra de acciones y todas las columnas de cada tabla de sección, sin desplazar la tabla hacia los costados, en estos dos casos:
+  - ventana restaurada y achicada a su tamaño mínimo, que la app ve de 1100×640;
+  - ventana maximizada en la pantalla de referencia: la del equipo de desarrollo, de 1920×1080 con la escala de Windows al 150 %, en la que la app ve una pantalla de 1280×720.
 
-  *Se comprueba:* paso manual en las cuatro secciones, con una captura por sección en cada caso.
+  Por qué alcanza con la pantalla de referencia: 1280×720 es más chica que 1366×768 en ancho y en alto, y en los dos casos la app dibuja la letra del mismo tamaño. Lo que entra en la pantalla de referencia también entra con la ventana maximizada en 1366×768 al 100 %, así que ese caso no se comprueba aparte.
+
+  *Se comprueba:* paso manual en las cuatro secciones, en el equipo de desarrollo y sin cambiar su resolución ni su escala, con una captura por sección en cada caso.
 
 ### Baja de especialidades
 - RF-24: CUANDO el usuario confirma Dar de baja en Especialidades, EL SISTEMA marca la especialidad como inactiva, no la borra de la base y muestra el texto de éxito de la tabla "Textos". *Se comprueba:* test sin base de la regla de baja; paso manual que revisa en la base que el registro sigue existiendo.
@@ -131,7 +132,7 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
 - RF-30: EL SISTEMA no tiene ningún camino que borre una especialidad de la base: ni desde la pantalla, ni desde las reglas, ni como efecto del borrado de otro registro. *Se comprueba:* búsqueda en el código de borrados sobre especialidades; revisión de la estructura de la base.
 
 ### Lo que no cambia
-- RF-31: EL SISTEMA mantiene los mismos datos, columnas (salvo "Acciones"), filtros, confirmaciones de sí/no, mensajes y formatos de fecha y hora que tenía antes de esta spec, salvo lo que piden RF-1 a RF-30. También siguen cumpliéndose los requisitos de la spec 001, en especial los atajos Alt+1 a Alt+5 y que todo el contenido entre a 1366×768 (RF-3 y RF-19 de la 001). *Se comprueba:* los tests automáticos existentes siguen pasando, más un recorrido manual: programar, atender (con receta), cancelar y marcar inasistencia de un turno; alta, modificación y baja de paciente, médico y especialidad; ver historial.
+- RF-31: EL SISTEMA mantiene los mismos datos, columnas (salvo "Acciones"), filtros, confirmaciones de sí/no, mensajes y formatos de fecha y hora que tenía antes de esta spec, salvo lo que piden RF-1 a RF-30. También siguen cumpliéndose los requisitos de la spec 001, en especial los atajos Alt+1 a Alt+5 y que todo el contenido de cada sección entre en la pantalla sin cortes (RF-3 y RF-19 de la 001). Desde esta spec, RF-19 de la 001 se comprueba con la ventana maximizada en la pantalla de referencia de RF-23, en las cinco secciones, en lugar de 1366×768 al 100 %, que queda cubierta (RF-23). *Se comprueba:* los tests automáticos existentes siguen pasando, más un recorrido manual: programar, atender (con receta), cancelar y marcar inasistencia de un turno; alta, modificación y baja de paciente, médico y especialidad; ver historial.
 
 ## Requisitos no funcionales
 - RNF-1: Lenguaje de la interfaz en español, como hoy.
@@ -153,6 +154,9 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
 - Paciente sin historial: Historial muestra el mismo aviso que hoy ("No tiene historial médico registrado").
 - Un estado de turno que no está en la tabla de colores: la fila se muestra con el color de texto normal de la paleta.
 - Un diálogo abierto (Atender, Modificar, Historial): Enter y Supr de la tabla no actúan mientras el foco está en el diálogo.
+- Pantalla de 1366×768 con la escala al 100 %: no se comprueba aparte; queda cubierta por la pantalla de referencia (RF-23).
+- Tamaño mínimo con la escala al 150 %: la app ve la ventana de 1100×640, aunque en la pantalla ocupe más lugar. Es el mismo caso que 1100×640 al 100 %, así que se comprueba en el equipo de desarrollo sin cambiar la escala.
+- El equipo de desarrollo cambia de pantalla o de escala: la referencia de RF-23 no cambia sola. Hay que actualizar esta spec con la pantalla nueva y revisar que siga siendo más chica que 1366×768 en ancho y en alto; si no lo es, vuelve el caso de 1366×768 al 100 %.
 
 ## Fuera de alcance
 - Reactivar una especialidad dada de baja: no hay forma de hacerlo desde la app en esta versión.
@@ -167,11 +171,12 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
 - Menú con clic derecho, doble clic para la acción principal y elegir varias filas a la vez.
 - El borrado en cascada que todavía hay en otras tablas (deuda 4 de la arquitectura): esta spec solo cambia lo que afecta a especialidades (RF-30).
 - El ID de paciente que se carga a mano: no es parte de las tablas.
+- Comprobar en otras resoluciones o escalas, incluida la ventana maximizada en 1366×768 al 100 % (cubierta por RF-23).
 
 ## Criterios de finalización
 - RF-1 a RF-31 y RNF-1 a RNF-3 se cumplen con su forma de comprobación.
 - Los tests automáticos existentes siguen pasando, junto con los nuevos de barra de acciones, teclado, selección, reglas del turno, colores por estado, contraste y baja de especialidades.
-- Se levantó la app y se recorrieron las cuatro secciones en los tres casos de RF-23, con una captura de cada sección en cada caso.
+- Se levantó la app en el equipo de desarrollo y se recorrieron las cuatro secciones en los dos casos de RF-23, con una captura de cada sección en cada caso.
 - Documentación actualizada:
   - la descripción del dominio dice que las especialidades se dan de baja y no se borran, y que para darlas de baja no puede haber médicos activos asignados;
   - el principio 9 de la constitución suma las especialidades a la lista de datos que se dan de baja (cambio que el usuario aprueba al aprobar esta spec);
@@ -185,6 +190,7 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
   - Para rechazar la baja solo cuentan los médicos activos (RF-25).
   - El ID de especialidad se sigue cargando a mano y el aviso dice si el ID o el nombre son de una especialidad dada de baja (RF-28).
   - Se comprueba también el caso de la escala 150 % (RF-23).
+- Decisión del usuario (2026-12-04, después de aprobar la spec): la referencia de tamaño es la pantalla del equipo de desarrollo (1920×1080 al 150 %; la app ve 1280×720) y se saca la comprobación a 1366×768 al 100 %, para no tener que cambiar la resolución de la pantalla al verificar (RF-23).
 - Valores de los cuatro colores de estado: los propuso el planificador y se aprueban con esta spec. Cancelado usa el mismo valor que Destructivo, porque cancelar es la acción destructiva de Turnos. Si se quiere un rojo distinto, se cambia en la tabla de colores.
 - No asistió no tiene tecla: Supr queda para Cancelar turno, que es la acción de baja de Turnos.
 - Decididos por el planificador al corregir la revisión (revisables al aprobar):
@@ -199,6 +205,12 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
 Ninguna.
 
 ## Cambios
+- 2026-12-04 — Referencia de tamaño (RF-23 y RF-31), aprobada por el usuario (incluido el agregado del caso de tamaño mínimo al 150 %).
+  - Antes: RF-23 se comprobaba en tres casos: 1100×640 al 100 %, maximizada en 1366×768 al 100 % y maximizada en el equipo de desarrollo al 150 %. RF-31 pedía que todo entrara a 1366×768.
+  - Ahora: dos casos, los dos en el equipo de desarrollo sin cambiar su resolución ni su escala: la ventana achicada a su tamaño mínimo (la app la ve de 1100×640) y maximizada en la pantalla de referencia (1920×1080 al 150 %; la app ve 1280×720). 1366×768 al 100 % no se comprueba aparte: queda cubierta porque es más grande en ancho y en alto, con la letra del mismo tamaño. RF-31 comprueba RF-19 de la 001 en la pantalla de referencia.
+  - Se sumaron tres casos límite, un punto en "Fuera de alcance" y la decisión del usuario; el criterio de finalización pasa a dos casos.
+  - Motivo: decisión del usuario, para no volver a cambiar la resolución de su pantalla al verificar.
+  - Agregado del planificador (revisable): el caso de 1100×640 deja de pedir la escala al 100 %, porque con la escala al 150 % la app ve la ventana del mismo tamaño y así tampoco hay que cambiar la escala.
 - 2026-12-04 — Aprobada por el usuario, con los tres cambios de documentación de los criterios de finalización (dominio, principio 9 de la constitución con las especialidades y la referencia de los colores de horario a la spec 005).
 - 2026-12-04 — Correcciones de la revisión de QA, antes de aprobar.
   - RF-9 nuevo: Cancelar turno y No asistió por las reglas del turno, con aviso de error si la transición no es válida (decisión D1 del usuario).

@@ -1,7 +1,7 @@
 # Tareas 002 — Tablas y acciones
 Spec: `spec.md` (aprobada) · Plan: `plan.md` (aprobado el 2026-12-04). Orden de dependencia; una tarea por sesión, implementada con los tests primero. Al cerrar cada una: `python -m pytest tests/ -q` en verde, tarea marcada y 2-3 líneas en `MEMORY.md`.
 
-Desde T3, la app con el código nuevo se prueba contra la base descartable `turnero-mysql` (`DB_PORT=3307`) con la migración aplicada. `hospital_db` recibe la migración recién en T10 (plan, "Decididas por el usuario", punto 1). Los pasos a mano usan clics y teclas reales; el equipo de desarrollo está a escala 150 % (la app ve 1280×720 por `high_dpi=False`).
+Desde T3, la app con el código nuevo se prueba contra la base descartable `turnero-mysql` (`DB_PORT=3307`) con la migración aplicada. `hospital_db` recibió la migración el 2026-12-04, después de T4, a pedido del usuario (6 especialidades antes y después, todas activas). La pantalla de referencia de RF-23 es la del equipo: no se cambia su resolución ni su escala para verificar. Los pasos a mano usan clics y teclas reales; el equipo de desarrollo está a escala 150 % (la app ve 1280×720 por `high_dpi=False`).
 
 - [x] **T1. Regla de "turno con acciones" y hora del cambio en `Turno`.** RF-6, RF-9
   - Primero `test_entities.py::test_turno_con_acciones` y `test_entities.py::test_cancelar_con_ahora`, que fallan.
@@ -107,16 +107,16 @@ Desde T3, la app con el código nuevo se prueba contra la base descartable `turn
     - `TablaConAcciones` con las acciones de RF-1 y las funciones de hoy;
     - la búsqueda (y en Médicos el filtro por especialidad y "↻ Todas") en el recuadro de Crear y Refrescar, sin su `LabelFrame`;
     - en Médicos, el contador a la derecha de la barra.
-  - Medir con `winfo_reqwidth()` cada fila en 1100×640 y achicar en el orden del plan (diseño 4) solo si no entra; revisar la altura de cada tabla para 1366×768.
+  - Medir con `winfo_reqwidth()` cada fila en 1100×640 y achicar en el orden del plan (diseño 4) solo si no entra; revisar la altura de cada tabla para la ventana maximizada del equipo (1280×720).
   - Hecho cuando:
     - pasa la parte de estas vistas del test: botones y orden, columnas sin "Acciones", un clic no dispara acciones, Enter y Supr llaman al diálogo o a la confirmación de cada sección, búsqueda en el mismo recuadro que Crear, `al_mostrar` de Médicos vuelve a "Todas";
     - los tests están en verde;
     - a mano, contra `turnero-mysql`: Modificar, Historial (también un paciente sin historial) y Dar de baja en las tres secciones, con el botón y con el teclado, con los mismos diálogos y mensajes de antes; modificar un paciente deja la misma fila elegida; Tab recorre la barra; buscar, Limpiar, el filtro de Médicos y Refrescar funcionan como antes; fila y barra completas en 1100×640 y en la ventana maximizada del equipo (150 %).
 
-- [ ] **T10. Cierre: migración en `hospital_db`, recorrido completo y documentación.** RF-23, RF-29, RF-30, RF-31
-  - Correr la migración en `hospital_db` (permiso dado), contando las especialidades activas antes y después.
+- [ ] **T10. Cierre: comprobación de `hospital_db`, recorrido completo y documentación.** RF-23, RF-29, RF-30, RF-31
+  - La migración en `hospital_db` ya se corrió (2026-12-04, después de T4): comprobar que la app abre contra ella con las especialidades en las listas.
   - Recorrido de RF-31 contra `turnero-mysql`: programar, atender con receta, cancelar y marcar inasistencia; alta, modificación y baja de paciente, médico y especialidad; historial; Alt+1 a Alt+5.
-  - RF-23 en los tres casos (1100×640 al 100 %, maximizada en 1366×768 al 100 % y maximizada en el equipo al 150 %), con una captura por sección en cada caso.
+  - RF-23 en los dos casos, en el equipo al 150 % sin cambiar resolución ni escala (ventana achicada al mínimo, que la app ve de 1100×640, y maximizada, que ve 1280×720), con una captura por sección en cada caso. RF-31: RF-19 de la 001 con la ventana maximizada en el equipo, en las cinco secciones.
   - RF-30: búsqueda de borrados sobre especialidades en el código y revisión de `create.sql`.
   - Documentación:
     - `docs/domain.md`: baja de especialidades (sin médicos activos) y cancelar/inasistencia manual registrados en `cambio_estado`;
@@ -126,8 +126,8 @@ Desde T3, la app con el código nuevo se prueba contra la base descartable `turn
     - `specs/001-base-visual/spec.md` y `plan.md`: "spec 002" → "spec 005" para los colores de horario;
     - `docs/historial/AAAA-MM-DD-tablas-acciones.md`.
   - Hecho cuando:
-    - en `hospital_db` la cantidad de especialidades activas es la misma antes y después de la migración, y la app abre contra ella con las especialidades en las listas;
+    - la app abre contra `hospital_db` con las especialidades en las listas;
     - el recorrido no muestra diferencias de comportamiento ni tracebacks;
-    - las 12 capturas muestran todo sin cortes ni desplazamiento a los costados;
+    - las 8 capturas de RF-23 y las 5 de RF-19 de la 001 muestran todo sin cortes ni desplazamiento a los costados;
     - la búsqueda no encuentra ningún borrado de especialidades;
     - los tests están en verde y la spec puede pasar a "implementada".
