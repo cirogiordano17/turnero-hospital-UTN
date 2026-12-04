@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import unittest
 from unittest.mock import MagicMock, patch
-from datetime import date, time
+from datetime import date, datetime, time, timedelta
 
 from control.gestor_turno import GestorTurno
 from boundary.persistence.turno_dao import TurnoDAO
@@ -21,9 +21,15 @@ from entities.exceptions import EntidadNoEncontradaError, EstadoInvalidoError
 def _make_turno(estado="Libre") -> dict:
     return {
         "id_turno": 1, "estado": estado, "matricula": 123,
+        "id_consultorio": 2, "id_agenda": 3, "id_especialidad": None,
         "id_paciente": None, "fecha": date(2026, 7, 1),
         "hora_inicio": time(9, 0), "hora_fin": time(9, 30),
+        "observaciones": None,
     }
+
+
+# Fecha y hora fija del cambio, para comprobar qué se guarda.
+AHORA = datetime(2026, 7, 1, 8, 15)
 
 
 def _make_paciente() -> dict:
@@ -88,6 +94,7 @@ class TestGestorTurnoProgramar(unittest.TestCase):
 
 
 class TestGestorTurnoCancelar(unittest.TestCase):
+    """Cancelar pasa por Turno y guarda el estado y el registro del cambio juntos."""
 
     def setUp(self):
         self.turno_dao = MagicMock(spec=TurnoDAO)
@@ -95,35 +102,67 @@ class TestGestorTurnoCancelar(unittest.TestCase):
                                    MagicMock(spec=MedicoDAO),
                                    MagicMock(spec=PacienteDAO))
 
-    def test_cancelar_turno_programado_exitoso(self):
+    def test_cancelar_turno_programado_guarda_cambio_con_registro(self):
         self.turno_dao.buscar_por_id.return_value = _make_turno("Programado")
-        self.turno_dao.cambiar_estado.return_value = True
+        self.turno_dao.cambiar_estado_con_registro.return_value = True
 
-        resultado = self.gestor.cancelar_turno(1)
+        self.gestor.cancelar_turno(1, AHORA)
 
-        self.assertTrue(resultado)
-        self.turno_dao.cambiar_estado.assert_called_once_with(1, "Cancelado")
+        self.turno_dao.cambiar_estado_con_registro.assert_called_once_with(
+            1, "Programado", "Cancelado", AHORA)
 
     def test_cancelar_turno_no_encontrado_lanza_excepcion(self):
         self.turno_dao.buscar_por_id.return_value = None
 
         with self.assertRaises(EntidadNoEncontradaError):
-            self.gestor.cancelar_turno(99)
+            self.gestor.cancelar_turno(99, AHORA)
 
-    def test_cancelar_turno_libre_lanza_excepcion(self):
+    def test_cancelar_turno_libre_lanza_excepcion_sin_llamar_al_dao(self):
         self.turno_dao.buscar_por_id.return_value = _make_turno("Libre")
 
         with self.assertRaises(EstadoInvalidoError):
-            self.gestor.cancelar_turno(1)
+            self.gestor.cancelar_turno(1, AHORA)
+        self.turno_dao.cambiar_estado_con_registro.assert_not_called()
 
-    def test_cancelar_turno_atendido_lanza_excepcion(self):
+    def test_cancelar_turno_atendido_lanza_excepcion_sin_llamar_al_dao(self):
         self.turno_dao.buscar_por_id.return_value = _make_turno("Atendido")
 
         with self.assertRaises(EstadoInvalidoError):
-            self.gestor.cancelar_turno(1)
+            self.gestor.cancelar_turno(1, AHORA)
+        self.turno_dao.cambiar_estado_con_registro.assert_not_called()
+
+    def test_cancelar_si_el_estado_cambio_en_la_base_lanza_estado_invalido(self):
+        # El DAO devuelve False cuando el UPDATE no cambió ninguna fila:
+        # otro usuario o la inasistencia automática cambió el turno antes.
+        self.turno_dao.buscar_por_id.return_value = _make_turno("Programado")
+        self.turno_dao.cambiar_estado_con_registro.return_value = False
+
+        with self.assertRaises(EstadoInvalidoError):
+            self.gestor.cancelar_turno(1, AHORA)
+
+    def test_cancelar_con_error_de_la_base_lanza_runtime_error(self):
+        self.turno_dao.buscar_por_id.return_value = _make_turno("Programado")
+        self.turno_dao.cambiar_estado_con_registro.return_value = None
+
+        with self.assertRaises(RuntimeError):
+            self.gestor.cancelar_turno(1, AHORA)
+
+    def test_cancelar_con_horas_como_timedelta(self):
+        # MySQL devuelve las columnas TIME como timedelta.
+        registro = {**_make_turno("Programado"),
+                    "hora_inicio": timedelta(hours=9),
+                    "hora_fin": timedelta(hours=9, minutes=30)}
+        self.turno_dao.buscar_por_id.return_value = registro
+        self.turno_dao.cambiar_estado_con_registro.return_value = True
+
+        self.gestor.cancelar_turno(1, AHORA)
+
+        self.turno_dao.cambiar_estado_con_registro.assert_called_once_with(
+            1, "Programado", "Cancelado", AHORA)
 
 
 class TestGestorTurnoInasistencia(unittest.TestCase):
+    """No asistió pasa por Turno y guarda el estado y el registro del cambio juntos."""
 
     def setUp(self):
         self.turno_dao = MagicMock(spec=TurnoDAO)
@@ -131,20 +170,42 @@ class TestGestorTurnoInasistencia(unittest.TestCase):
                                    MagicMock(spec=MedicoDAO),
                                    MagicMock(spec=PacienteDAO))
 
-    def test_marcar_inasistencia_exitoso(self):
+    def test_marcar_inasistencia_guarda_cambio_con_registro(self):
         self.turno_dao.buscar_por_id.return_value = _make_turno("Programado")
-        self.turno_dao.cambiar_estado.return_value = True
+        self.turno_dao.cambiar_estado_con_registro.return_value = True
 
-        resultado = self.gestor.registrar_inasistencia(1)
+        self.gestor.registrar_inasistencia(1, AHORA)
 
-        self.assertTrue(resultado)
-        self.turno_dao.cambiar_estado.assert_called_once_with(1, "Inasistencia")
+        self.turno_dao.cambiar_estado_con_registro.assert_called_once_with(
+            1, "Programado", "Inasistencia", AHORA)
 
-    def test_marcar_inasistencia_turno_atendido_lanza_excepcion(self):
+    def test_marcar_inasistencia_turno_atendido_lanza_excepcion_sin_llamar_al_dao(self):
         self.turno_dao.buscar_por_id.return_value = _make_turno("Atendido")
 
         with self.assertRaises(EstadoInvalidoError):
-            self.gestor.registrar_inasistencia(1)
+            self.gestor.registrar_inasistencia(1, AHORA)
+        self.turno_dao.cambiar_estado_con_registro.assert_not_called()
+
+    def test_marcar_inasistencia_turno_libre_lanza_excepcion_sin_llamar_al_dao(self):
+        self.turno_dao.buscar_por_id.return_value = _make_turno("Libre")
+
+        with self.assertRaises(EstadoInvalidoError):
+            self.gestor.registrar_inasistencia(1, AHORA)
+        self.turno_dao.cambiar_estado_con_registro.assert_not_called()
+
+    def test_marcar_inasistencia_si_el_estado_cambio_en_la_base(self):
+        self.turno_dao.buscar_por_id.return_value = _make_turno("Programado")
+        self.turno_dao.cambiar_estado_con_registro.return_value = False
+
+        with self.assertRaises(EstadoInvalidoError):
+            self.gestor.registrar_inasistencia(1, AHORA)
+
+    def test_marcar_inasistencia_con_error_de_la_base(self):
+        self.turno_dao.buscar_por_id.return_value = _make_turno("Programado")
+        self.turno_dao.cambiar_estado_con_registro.return_value = None
+
+        with self.assertRaises(RuntimeError):
+            self.gestor.registrar_inasistencia(1, AHORA)
 
 
 class TestGestorTurnoInasistenciaAutomatica(unittest.TestCase):

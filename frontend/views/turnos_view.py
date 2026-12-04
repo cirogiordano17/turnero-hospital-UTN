@@ -214,7 +214,7 @@ class TurnosView(ttk.Frame):
         )
         
         if respuesta:
-            ok, msg = self.ctrl.cambiar_estado_turno(id_turno, "Cancelado")
+            ok, msg = self.ctrl.cancelar_turno(id_turno)
             if ok:
                 messagebox.showinfo("Éxito", "✓ Turno cancelado correctamente")
                 self._refresh()
@@ -233,7 +233,7 @@ class TurnosView(ttk.Frame):
         )
         
         if respuesta:
-            ok, msg = self.ctrl.cambiar_estado_turno(id_turno, "Inasistencia")
+            ok, msg = self.ctrl.registrar_inasistencia(id_turno)
             if ok:
                 messagebox.showinfo("Éxito", "✓ Turno marcado como inasistencia")
                 self._refresh()

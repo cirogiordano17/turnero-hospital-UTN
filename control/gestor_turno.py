@@ -1,7 +1,7 @@
 """Control — Casos de uso del ciclo de vida de los turnos."""
 from __future__ import annotations
-from datetime import date, timedelta
-from typing import Optional
+from datetime import date, datetime, time, timedelta
+from typing import Callable, Optional
 
 from boundary.persistence.turno_dao import TurnoDAO
 from boundary.persistence.medico_dao import MedicoDAO
@@ -9,6 +9,15 @@ from boundary.persistence.paciente_dao import PacienteDAO
 from entities.exceptions import (
     EntidadNoEncontradaError, EstadoInvalidoError, DuplicadoError,
 )
+from entities.turno import Turno
+
+
+def _a_hora(valor) -> time:
+    """Convierte la hora que da MySQL (un timedelta) a `time`; si ya es `time`, la deja igual."""
+    if isinstance(valor, timedelta):
+        segundos = int(valor.total_seconds())
+        return time(segundos // 3600, (segundos % 3600) // 60)
+    return valor
 
 
 class GestorTurno:
@@ -68,42 +77,59 @@ class GestorTurno:
 
     # ── Caso de uso: Cancelar turno ─────────────────────────────────────────
 
-    def cancelar_turno(self, id_turno: int) -> bool:
+    def cancelar_turno(self, id_turno: int, ahora: datetime) -> None:
         """
-        Cancela un turno Programado.
+        Cancela un turno Programado y deja registrado el cambio.
+
+        `ahora` es la fecha y hora que se guarda en cambio_estado.
 
         Raises:
             EntidadNoEncontradaError: si el turno no existe.
-            EstadoInvalidoError: si el turno ya está cancelado u en otro estado final.
+            EstadoInvalidoError: si el turno no está Programado (o dejó de
+                estarlo en la base antes de guardar).
+            RuntimeError: si la base no pudo guardar el cambio.
         """
-        turno = self._turno_dao.buscar_por_id(id_turno)
-        if not turno:
-            raise EntidadNoEncontradaError(f"Turno #{id_turno} no encontrado")
-
-        if turno["estado"] != "Programado":
-            raise EstadoInvalidoError(
-                f"No se puede cancelar un turno en estado '{turno['estado']}'"
-            )
-
-        return self._turno_dao.cambiar_estado(id_turno, "Cancelado")
+        self._cambiar_estado(id_turno, Turno.cancelar, ahora)
 
     # ── Caso de uso: Registrar inasistencia manual ──────────────────────────
 
-    def registrar_inasistencia(self, id_turno: int) -> bool:
+    def registrar_inasistencia(self, id_turno: int, ahora: datetime) -> None:
         """
-        Registra la inasistencia de un paciente a un turno Programado.
+        Registra que el paciente no asistió a un turno Programado y deja
+        registrado el cambio. Mismas excepciones que `cancelar_turno`.
+        """
+        self._cambiar_estado(id_turno, Turno.marcar_inasistencia, ahora)
 
-        Raises:
-            EntidadNoEncontradaError / EstadoInvalidoError.
+    def _cambiar_estado(self, id_turno: int,
+                        transicion: Callable[[Turno, datetime], None],
+                        ahora: datetime) -> None:
         """
-        turno = self._turno_dao.buscar_por_id(id_turno)
-        if not turno:
+        Arma el Turno con lo que hay en la base, le aplica la transición
+        (que valida el estado) y guarda el estado nuevo con su registro.
+        """
+        registro = self._turno_dao.buscar_por_id(id_turno)
+        if not registro:
             raise EntidadNoEncontradaError(f"Turno #{id_turno} no encontrado")
-        if turno["estado"] != "Programado":
+
+        turno = Turno(
+            registro["id_turno"], registro["matricula"], registro["id_consultorio"],
+            registro["id_agenda"], registro["fecha"],
+            _a_hora(registro["hora_inicio"]), _a_hora(registro["hora_fin"]),
+            registro["estado"], registro["id_paciente"], registro["id_especialidad"],
+            registro["observaciones"] or "",
+        )
+        anterior = turno.nombre_estado
+        transicion(turno, ahora)
+        cambio = turno.cambios[-1]
+
+        resultado = self._turno_dao.cambiar_estado_con_registro(
+            id_turno, anterior, cambio.estado.nombre, cambio.fecha_hora)
+        if resultado is False:
+            # El UPDATE no cambió nada: en la base el turno ya no estaba en `anterior`.
             raise EstadoInvalidoError(
-                f"No se puede marcar inasistencia en estado '{turno['estado']}'"
-            )
-        return self._turno_dao.cambiar_estado(id_turno, "Inasistencia")
+                f"El turno #{id_turno} ya no está en estado '{anterior}'")
+        if resultado is None:
+            raise RuntimeError("No se pudo cambiar estado")
 
     # ── Caso de uso: Marcar inasistencias automáticas ───────────────────────
 
@@ -123,17 +149,13 @@ class GestorTurno:
         Retorna turnos libres de un médico a partir de hoy,
         filtrando los del día actual que ya pasaron en hora.
         """
-        from datetime import datetime, time as time_t
         turnos = self._turno_dao.listar_libres_por_medico(matricula)
         hoy = date.today()
         hora_actual = datetime.now().time()
 
         resultado = []
         for t in turnos:
-            hora = t["hora_inicio"]
-            if isinstance(hora, timedelta):
-                s = int(hora.total_seconds())
-                hora = time_t(s // 3600, (s % 3600) // 60)
+            hora = _a_hora(t["hora_inicio"])
             if t["fecha"] == hoy and hora <= hora_actual:
                 continue
             resultado.append(t)

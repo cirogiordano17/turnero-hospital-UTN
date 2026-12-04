@@ -119,6 +119,35 @@ class Database:
             self.connection.rollback()
             return None
 
+    def ejecutar_en_transaccion(self, pasos: list[tuple[str, tuple]]) -> Optional[bool]:
+        """
+        Corre varios INSERT / UPDATE y los guarda todos juntos o ninguno.
+
+        `pasos` es una lista de (consulta, parámetros). Se usa cuando un
+        cambio necesita más de una consulta, para no dejar la base a medias.
+
+        Returns:
+            True si todos los pasos cambiaron al menos una fila y se guardaron.
+            False si algún paso no cambió ninguna fila: se deshace todo.
+            None si hubo un error de MySQL: se deshace todo.
+        """
+        try:
+            cursor = self.connection.cursor()
+            try:
+                for query, params in pasos:
+                    cursor.execute(query, params)
+                    if cursor.rowcount < 1:
+                        self.connection.rollback()
+                        return False
+                self.connection.commit()
+                return True
+            finally:
+                cursor.close()
+        except MySQLError as exc:
+            logger.error("Error en transacción: %s", exc)
+            self.connection.rollback()
+            return None
+
     def get_last_insert_id(self) -> int:
         return self.last_insert_id
 

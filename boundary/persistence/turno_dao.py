@@ -1,6 +1,6 @@
 """Boundary (Persistencia) — DAO de Turno. Centraliza todas las queries SQL de Turno."""
 from __future__ import annotations
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 from boundary.persistence.database import Database
 
@@ -114,13 +114,26 @@ class TurnoDAO:
                 )
             return bool(filas and filas > 0)
 
-    def cambiar_estado(self, id_turno: int, nuevo_estado: str) -> bool:
+    def cambiar_estado_con_registro(self, id_turno: int, estado_anterior: str,
+                                    estado_nuevo: str, fecha_hora: datetime) -> Optional[bool]:
+        """
+        Cambia el estado del turno y anota el cambio en cambio_estado, juntos.
+
+        El turno se cambia solo si en la base sigue en `estado_anterior`;
+        si otro usuario lo cambió antes, no se guarda nada.
+
+        Returns:
+            True si se guardó; False si el turno ya no estaba en `estado_anterior`;
+            None si hubo un error de la base.
+        """
         with self._db:
-            filas = self._db.ejecutar_consulta(
-                "UPDATE Turno SET estado = %s WHERE id_turno = %s",
-                (nuevo_estado, id_turno),
-            )
-            return bool(filas and filas > 0)
+            return self._db.ejecutar_en_transaccion([
+                ("UPDATE Turno SET estado = %s WHERE id_turno = %s AND estado = %s",
+                 (estado_nuevo, id_turno, estado_anterior)),
+                ("INSERT INTO cambio_estado (id_turno, estado_anterior, estado_nuevo, fecha_cambio)"
+                 " VALUES (%s, %s, %s, %s)",
+                 (id_turno, estado_anterior, estado_nuevo, fecha_hora)),
+            ])
 
     def marcar_inasistencias_vencidas(self) -> int:
         """

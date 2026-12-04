@@ -5,6 +5,7 @@ Responsabilidad única: traducir las llamadas de la UI al Control.
 No contiene lógica de negocio ni queries SQL.
 """
 from __future__ import annotations
+from datetime import datetime
 from typing import Optional
 
 from boundary.persistence.database import Database
@@ -79,18 +80,24 @@ class TurnoController:
         )
 
     def cancelar_turno(self, id_turno: int) -> tuple[bool, str]:
+        """Cancela el turno con la fecha y hora actual como hora del cambio."""
         try:
-            self._gestor.cancelar_turno(id_turno)
+            self._gestor.cancelar_turno(id_turno, datetime.now())
             return True, "Turno cancelado"
         except (EntidadNoEncontradaError, EstadoInvalidoError) as e:
             return False, str(e)
+        except Exception:
+            return False, "No se pudo cambiar estado"
 
-    def cambiar_estado_turno(self, id_turno: int, nuevo_estado: str) -> tuple[bool, str]:
-        from boundary.persistence.turno_dao import TurnoDAO
-        db = Database()
-        dao = TurnoDAO(db)
-        ok = dao.cambiar_estado(id_turno, nuevo_estado)
-        return (True, "Estado actualizado") if ok else (False, "No se pudo cambiar estado")
+    def registrar_inasistencia(self, id_turno: int) -> tuple[bool, str]:
+        """Marca que el paciente no asistió, con la fecha y hora actual como hora del cambio."""
+        try:
+            self._gestor.registrar_inasistencia(id_turno, datetime.now())
+            return True, "Inasistencia registrada"
+        except (EntidadNoEncontradaError, EstadoInvalidoError) as e:
+            return False, str(e)
+        except Exception:
+            return False, "No se pudo cambiar estado"
 
     def marcar_inasistencias_automaticas(self) -> int:
         return self._gestor.marcar_inasistencias_automaticas()
