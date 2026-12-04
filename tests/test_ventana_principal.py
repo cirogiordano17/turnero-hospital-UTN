@@ -315,3 +315,33 @@ def test_encabezado_y_fecha(raiz):
         assert creado.etiqueta_fecha.cget("text") == "05/12/2026"
     finally:
         creado.destroy()
+
+
+def test_al_mostrar(raiz):
+    """
+    Spec 002, RF-26: al mostrar una sección que tiene `al_mostrar`, se la
+    llama (así Médicos recarga su lista de especialidades). No se la llama
+    si se vuelve a pedir la sección que ya está a la vista. Las secciones
+    sin `al_mostrar` siguen funcionando.
+    """
+    llamadas = []
+
+    class SeccionConAviso(ttk.Frame):
+        def al_mostrar(self):
+            llamadas.append(self)
+
+    secciones = _secciones_falsas()
+    secciones[2] = (NOMBRES[2], SeccionConAviso)
+    creado = MarcoPrincipal(raiz, secciones, hoy=lambda: date(2026, 12, 3))
+    try:
+        assert llamadas == []  # arranca en Turnos, que no la tiene
+        creado.mostrar(2)
+        assert llamadas == [creado.vistas[2]]
+        creado.mostrar(2)  # ya estaba a la vista
+        assert len(llamadas) == 1
+        creado.mostrar(0)
+        creado.botones[2].invoke()  # el clic en la barra lateral pasa por `mostrar`
+        assert len(llamadas) == 2
+        assert creado.activa == 2
+    finally:
+        creado.destroy()

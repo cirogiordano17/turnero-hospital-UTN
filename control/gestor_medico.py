@@ -92,6 +92,10 @@ class GestorMedico:
             raise EntidadNoEncontradaError(f"Especialidad {id_especialidad} no encontrada")
         self._medico_dao.asignar_especialidad(matricula, id_especialidad)
 
+    def listar_especialidades_activas(self) -> list[dict]:
+        """Especialidades que se pueden elegir: las dadas de baja no aparecen (RF-26)."""
+        return self._especialidad_dao.listar_activas()
+
     def listar_medicos(self) -> list[dict]:
         return self._medico_dao.listar_activos()
 

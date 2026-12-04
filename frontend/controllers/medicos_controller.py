@@ -1,5 +1,6 @@
 """Boundary (UI) — Adaptador delgado entre la vista de Médicos y GestorMedico."""
 from __future__ import annotations
+import logging
 from datetime import date
 
 from boundary.persistence.database import Database
@@ -7,6 +8,8 @@ from boundary.persistence.medico_dao import MedicoDAO
 from boundary.persistence.especialidad_dao import EspecialidadDAO
 from control.gestor_medico import GestorMedico
 from entities.exceptions import EntidadNoEncontradaError, DuplicadoError, ValidacionError
+
+logger = logging.getLogger(__name__)
 
 
 def _build_gestor() -> GestorMedico:
@@ -63,4 +66,20 @@ class MedicosController:
              "apellido": r["apellido"], "telefono": r["telefono"],
              "email": r["email"], "fecha_alta": str(r["fecha_ingreso"])}
             for r in rows
+        ]
+
+    def listar_especialidades_activas(self) -> list[dict]:
+        """
+        Especialidades activas para el filtro de Médicos y el alta de médico,
+        con las claves que usan esas pantallas.
+        """
+        try:
+            filas = self._gestor.listar_especialidades_activas()
+        except Exception as e:
+            # Como antes: si la base falla, la lista queda vacía en lugar de romper la pantalla.
+            logger.error("Error al listar especialidades: %s", e)
+            return []
+        return [
+            {"id": f["id_especialidad"], "nombre": f["nombre"], "descripcion": f["descripcion"]}
+            for f in filas
         ]

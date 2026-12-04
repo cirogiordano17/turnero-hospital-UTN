@@ -61,19 +61,12 @@ class ProgramarTurnoDialog:
         self._scroll_area.scroll_to_top()
     
     def _obtener_especialidades_directo(self):
-        """Obtiene especialidades directamente de la BD"""
-        db = Database()
-        if not db.conectar():
-            return []
-        
+        """Pide al controlador las especialidades activas (las dadas de baja no se ofrecen)."""
         try:
-            query = "SELECT id_especialidad, nombre, descripcion FROM Especialidad ORDER BY nombre"
-            especialidades = db.obtener_registros(query)
-            db.desconectar()
+            especialidades = self.controller.obtener_especialidades()
             return especialidades if especialidades else []
         except Exception as e:
             print(f"[ERROR] Error al obtener especialidades: {str(e)}")
-            db.desconectar()
             return []
 
     def _obtener_medicos_directo(self):

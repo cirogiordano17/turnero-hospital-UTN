@@ -110,27 +110,27 @@ class MedicosView(ttk.Frame):
         self.medicos_filtrados = []
         self.especialidades_disponibles = []
         
+        self._refresh()  # también carga la lista de especialidades del filtro
+
+    def al_mostrar(self):
+        """
+        La ventana principal la llama al volver a esta sección: así el filtro
+        no ofrece una especialidad que se dio de baja mientras tanto (RF-26).
+        """
         self._cargar_especialidades()
-        self._refresh()
-    
+
     def _cargar_especialidades(self):
-        """Carga las especialidades desde la BD"""
-        db = Database()
-        if not db.conectar():
-            return
-        
-        try:
-            query = "SELECT id_especialidad, nombre FROM Especialidad ORDER BY nombre"
-            especialidades = db.obtener_registros(query)
-            db.desconectar()
-            
-            if especialidades:
-                self.especialidades_disponibles = especialidades
-                nombres = ["Todas"] + [esp['nombre'] for esp in especialidades]
-                self.combo_especialidad['values'] = nombres
-        except Exception as e:
-            print(f"[ERROR] Error al cargar especialidades: {str(e)}")
-            db.desconectar()
+        """
+        Carga en el filtro las especialidades activas. Si la elegida ya no
+        está (se dio de baja), el filtro vuelve a "Todas" y la tabla se
+        vuelve a filtrar (RF-26).
+        """
+        self.especialidades_disponibles = self.ctrl.listar_especialidades_activas()
+        nombres = ["Todas"] + [esp['nombre'] for esp in self.especialidades_disponibles]
+        self.combo_especialidad['values'] = nombres
+        if self.especialidad_var.get() not in nombres:
+            self.especialidad_var.set("Todas")
+            self._filtrar_medicos()
     
     def _crear_medico(self):
         """Abre el diálogo para crear un nuevo médico"""
@@ -280,7 +280,8 @@ class MedicosView(ttk.Frame):
                 messagebox.showerror("Error", msg)
     
     def _refresh(self):
-        """Recarga la lista de médicos con sus especialidades"""
+        """Recarga la lista de médicos con sus especialidades y la lista del filtro"""
+        self._cargar_especialidades()
         db = Database()
         if not db.conectar():
             self.todos_medicos = []

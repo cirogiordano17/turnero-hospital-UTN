@@ -94,5 +94,18 @@ class TestGestorMedicoBaja(unittest.TestCase):
             self.gestor.dar_de_baja(9999)
 
 
+class TestGestorMedicoEspecialidades(unittest.TestCase):
+
+    def test_listar_especialidades_activas(self):
+        """RF-26: las listas para elegir especialidad traen solo las activas."""
+        esp_dao = MagicMock(spec=EspecialidadDAO)
+        activas = [{"id_especialidad": 1, "nombre": "Cardiología", "descripcion": "Corazón"}]
+        esp_dao.listar_activas.return_value = activas
+        gestor = GestorMedico(MagicMock(spec=MedicoDAO), esp_dao)
+
+        self.assertEqual(gestor.listar_especialidades_activas(), activas)
+        esp_dao.listar_activas.assert_called_once_with()
+
+
 if __name__ == "__main__":
     unittest.main()

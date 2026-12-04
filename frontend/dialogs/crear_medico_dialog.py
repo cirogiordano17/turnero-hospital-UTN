@@ -8,7 +8,6 @@ BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
-from data.database import Database
 import ttkbootstrap as tb
 
 from frontend.styles.paleta import FUENTES, PALETA
@@ -120,20 +119,8 @@ class CrearMedicoDialog:
         form_frame.columnconfigure(1, weight=1)
     
     def _cargar_especialidades(self):
-        """Carga las especialidades desde la BD"""
-        db = Database()
-        if not db.conectar():
-            return []
-        
-        try:
-            query = "SELECT id_especialidad as id, nombre, descripcion FROM Especialidad ORDER BY nombre"
-            especialidades = db.obtener_registros(query)
-            db.desconectar()
-            return especialidades if especialidades else []
-        except Exception as e:
-            print(f"[ERROR] Error al cargar especialidades: {str(e)}")
-            db.desconectar()
-            return []
+        """Pide al controlador las especialidades activas (las dadas de baja no se pueden asignar)."""
+        return self.controller.listar_especialidades_activas()
     
     def _crear_medico(self):
         """Valida y crea el médico"""

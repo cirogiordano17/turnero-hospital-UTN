@@ -161,10 +161,11 @@ class TurnoDAO:
             return self._db.get_last_insert_id() if filas else None
 
     def listar_especialidades(self) -> list[dict]:
-        """Retorna id y nombre de todas las especialidades (para dropdowns)."""
+        """Especialidades activas para elegir al programar un turno (las dadas de baja no salen)."""
         with self._db:
             return self._db.obtener_registros(
-                "SELECT id_especialidad, nombre FROM Especialidad ORDER BY nombre"
+                "SELECT id_especialidad, nombre, descripcion"
+                " FROM Especialidad WHERE activo = 1 ORDER BY nombre"
             )
 
     def listar_medicos_por_especialidad(self, id_especialidad: int) -> list[dict]:

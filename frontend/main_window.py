@@ -142,6 +142,12 @@ class MarcoPrincipal(ttk.Frame):
             boton.configure(style="LateralActiva.TButton" if i == indice else "Lateral.TButton")
         self.etiqueta_nombre.configure(text=self.nombres[indice])
         self.activa = indice
+        # Si la sección necesita ponerse al día al volver a verla (Médicos
+        # recarga su lista de especialidades), se le avisa. Las que no tienen
+        # `al_mostrar` no hacen nada (spec 002, RF-26).
+        al_mostrar = getattr(self.vistas[indice], "al_mostrar", None)
+        if al_mostrar is not None:
+            al_mostrar()
 
     def _por_atajo(self, indice):
         """
