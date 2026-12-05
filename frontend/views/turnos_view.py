@@ -68,8 +68,8 @@ class TurnosView(ttk.Frame):
         lista_frame.pack(fill="both", expand=True)
 
         # height es la cantidad de filas que pide al abrir; con 10 la sección
-        # entra completa en 1366×768 (RF-19 de la spec 001). Si sobra lugar,
-        # la tabla crece.
+        # entra completa en la pantalla de referencia, que la app ve de
+        # 1280×720 (RF-23 de la spec 002). Si sobra lugar, la tabla crece.
         self.tree = ttk.Treeview(lista_frame, columns=COLUMNAS, show="headings", height=10)
 
         anchos = {"ID": 50, "Paciente": 140, "Médico": 140, "Consult.": 60,

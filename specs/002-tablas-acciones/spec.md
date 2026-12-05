@@ -1,5 +1,5 @@
 # Spec 002 — Tablas y acciones
-Estado: aprobada
+Estado: implementada
 
 ## Contexto y objetivo
 Segunda spec del rediseño de la interfaz. La spec 001 armó la base visual (barra lateral, paleta, tipografía, tamaño de ventana) y dejó para esta las tablas: acciones visibles y accesibles por teclado, colores por estado del turno y filtros compactos.
@@ -205,6 +205,7 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
 Ninguna.
 
 ## Cambios
+- 2026-12-04 — Implementada (T1 a T10). Validada RF por RF por el revisor (328/328 tests, ningún RF sin cubrir) y probada a mano por el usuario contra `turnero-mysql`.
 - 2026-12-04 — Referencia de tamaño (RF-23 y RF-31), aprobada por el usuario (incluido el agregado del caso de tamaño mínimo al 150 %).
   - Antes: RF-23 se comprobaba en tres casos: 1100×640 al 100 %, maximizada en 1366×768 al 100 % y maximizada en el equipo de desarrollo al 150 %. RF-31 pedía que todo entrara a 1366×768.
   - Ahora: dos casos, los dos en el equipo de desarrollo sin cambiar su resolución ni su escala: la ventana achicada a su tamaño mínimo (la app la ve de 1100×640) y maximizada en la pantalla de referencia (1920×1080 al 150 %; la app ve 1280×720). 1366×768 al 100 % no se comprueba aparte: queda cubierta porque es más grande en ancho y en alto, con la letra del mismo tamaño. RF-31 comprueba RF-19 de la 001 en la pantalla de referencia.

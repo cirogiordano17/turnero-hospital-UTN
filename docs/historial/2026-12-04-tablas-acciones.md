@@ -27,3 +27,8 @@ Spec, plan y tareas en `specs/002-tablas-acciones/`. El detalle de cada tarea (r
 - Al abrir, la app escribe en la base (inasistencia automática al cargar Turnos) y arranca los recordatorios por email. Hay que tenerlo en cuenta antes de abrirla contra una base con datos reales.
 - La baja de paciente muestra el aviso de éxito aunque el controlador responda error (ya pasaba antes).
 - Atender, Programar, Agregar receta, Médicos y Reportes siguen con SQL en `frontend/` (deuda 2, spec 004).
+
+## Después de la validación
+- Validada RF por RF por el revisor: 328/328 tests, ningún RF sin cubrir. El usuario la probó a mano contra `turnero-mysql` y la spec pasó a "implementada".
+- Visto en esa prueba (ya estaba antes de la spec 002, código del 2025-11-30): en Programar turno, la grilla de horarios ata la rueda del mouse a toda la app al entrar el mouse y la suelta al salir (`programar_turno_dialog.py:329-333`). Si la grilla se cierra con el mouse encima, cada giro de la rueda imprime un `TclError` en la consola. Spec 005.
+- Con la escala de Windows al 150 % la app se ve algo borrosa: `run_app` crea la ventana con `high_dpi=False` (`frontend/main_window.py`), así que Windows agranda la imagen de la ventana entera. Se eligió así en la spec 001 porque con `high_dpi=True` los textos crecen pero los anchos fijos en píxeles no, y las columnas quedan cortadas. Pendiente para una spec futura.
