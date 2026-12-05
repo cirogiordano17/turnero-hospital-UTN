@@ -10,6 +10,7 @@ if BASE not in sys.path:
 
 import ttkbootstrap as tb
 
+from frontend.styles.theme import escalar
 from frontend.styles.paleta import FUENTES, PALETA
 from frontend.widgets.scrollable_frame import ScrollableFrame
 
@@ -20,10 +21,10 @@ class CrearMedicoDialog:
         self.window = tk.Toplevel(parent)
         self.window.title("Crear Nuevo Médico")
         sw, sh = self.window.winfo_screenwidth(), self.window.winfo_screenheight()
-        w, h = min(620, int(sw * 0.9)), min(620, int(sh * 0.85))
+        w, h = min(escalar(self.window, 620), int(sw * 0.9)), min(escalar(self.window, 620), int(sh * 0.85))
         self.window.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
         self.window.resizable(True, True)
-        self.window.minsize(480, 420)
+        self.window.minsize(*escalar(self.window, (480, 420)))
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
         self.window.configure(background=PALETA["fondo"])
@@ -82,7 +83,7 @@ class CrearMedicoDialog:
         esp_outer_frame.grid(row=6, column=1, sticky="ew", pady=8)
         
         # Canvas para scroll
-        canvas = tk.Canvas(esp_outer_frame, height=150, highlightthickness=0, background=PALETA["fondo"])
+        canvas = tk.Canvas(esp_outer_frame, height=escalar(self.window, 150), highlightthickness=0, background=PALETA["fondo"])
         scrollbar = ttk.Scrollbar(esp_outer_frame, orient="vertical", command=canvas.yview)
         
         # Frame scrollable

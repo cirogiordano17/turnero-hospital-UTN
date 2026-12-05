@@ -205,6 +205,7 @@ Personal administrativo de la clínica, que usa la app muchas horas por día. No
 Ninguna.
 
 ## Cambios
+- 2026-12-04 — Escala de pantalla (ADR-003), aprobado por el usuario. Las medidas de RF-23 (1100×640 y la pantalla de referencia que la app ve de 1280×720) son con la escala al 100 %. Desde este cambio la app dibuja en píxeles reales: al 150 %, la ventana mínima mide 1650×960 y la pantalla de referencia, 1920×1080. Lo que pide RF-23 no cambia.
 - 2026-12-04 — Implementada (T1 a T10). Validada RF por RF por el revisor (328/328 tests, ningún RF sin cubrir) y probada a mano por el usuario contra `turnero-mysql`.
 - 2026-12-04 — Referencia de tamaño (RF-23 y RF-31), aprobada por el usuario (incluido el agregado del caso de tamaño mínimo al 150 %).
   - Antes: RF-23 se comprobaba en tres casos: 1100×640 al 100 %, maximizada en 1366×768 al 100 % y maximizada en el equipo de desarrollo al 150 %. RF-31 pedía que todo entrara a 1366×768.

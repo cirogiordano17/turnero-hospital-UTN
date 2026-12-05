@@ -8,7 +8,7 @@ if BASE not in sys.path:
 import ttkbootstrap as tb
 
 from frontend.styles.paleta import FUENTES, PALETA
-from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, escalar
 from frontend.widgets.scrollable_frame import ScrollableFrame
 
 
@@ -19,10 +19,10 @@ class CrearPacienteDialog:
         self.window.title("Crear Nuevo Paciente")
         sw = self.window.winfo_screenwidth()
         sh = self.window.winfo_screenheight()
-        w, h = min(500, int(sw * 0.9)), min(480, int(sh * 0.85))
+        w, h = min(escalar(self.window, 500), int(sw * 0.9)), min(escalar(self.window, 480), int(sh * 0.85))
         self.window.geometry(f"{w}x{h}+{(sw-w)//2}+{(sh-h)//2}")
         self.window.resizable(True, True)
-        self.window.minsize(420, 350)
+        self.window.minsize(*escalar(self.window, (420, 350)))
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
         self.window.configure(background=PALETA["fondo"])

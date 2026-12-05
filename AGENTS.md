@@ -18,6 +18,7 @@ Aplicación de escritorio para gestionar los turnos de una clínica: médicos, p
 - Nombres descriptivos, funciones cortas.
 - Comentarios y docstrings: dicen qué hace el código y por qué, en lenguaje simple. Un nombre de patrón o principio solo aparece si el código lo implementa de verdad y figura en `docs/glosario.md`.
 - Errores de negocio con las excepciones de `entities/exceptions.py`, no devolviendo `True`/`False`.
+- Interfaz: las medidas en píxeles que le hacen lugar al texto (ancho de columna, alto de fila, tamaño de ventanas) pasan por `escalar()` de `frontend/styles/theme.py`, para que crezcan con la escala de Windows (ADR-003).
 
 ## Dominio
 - Entidades, estados del turno y reglas: `docs/domain.md`.

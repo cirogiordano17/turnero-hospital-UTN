@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from frontend.styles.paleta import FUENTES, PALETA
-from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, escalar
 
 
 class VentanaReporteDialog(tk.Toplevel):
@@ -14,7 +14,10 @@ class VentanaReporteDialog(tk.Toplevel):
         self.fecha_inicio = fecha_inicio
         self.fecha_fin = fecha_fin
         self.title("Reporte de Pacientes Atendidos")
-        self.geometry("700x700")
+        # Escalado al 150 %, 700 de alto pasa el alto de la pantalla: se
+        # limita como en los demás diálogos (el contenido tiene desplazamiento).
+        ancho, alto = escalar(self, (700, 700))
+        self.geometry(f"{ancho}x{min(alto, int(self.winfo_screenheight() * 0.85))}")
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
         self.configure(background=PALETA["fondo"])

@@ -12,6 +12,7 @@ from datetime import date
 
 import pytest
 
+from frontend.styles.theme import escalar
 from frontend.views import especialidades_view, medicos_view, pacientes_view, turnos_view
 from frontend.views.especialidades_view import EspecialidadesView
 from frontend.views.medicos_view import MedicosView
@@ -708,3 +709,21 @@ def test_medicos_al_mostrar_vuelve_a_todas(medicos):
     assert medicos.especialidad_var.get() == "Todas"
     assert "Pediatría" not in medicos.combo_especialidad["values"]
     assert len(medicos.tree.get_children()) == 2
+
+
+# --- Anchos de columna según la escala de la pantalla (app nítida al 150 %) ---
+
+ANCHOS_BASE = {
+    "turnos": [50, 140, 140, 60, 120, 90, 120, 90],
+    "pacientes": [80, 120, 120, 100, 100, 150],
+    "medicos": [70, 100, 100, 90, 140, 90, 180],
+    "especialidades": [50, 150, 350],
+}
+
+
+def test_anchos_de_columna_escalados(raiz, turnos, pacientes, medicos, especialidades):
+    """Los anchos de columna de las cuatro tablas son los de antes, escalados."""
+    for nombre, vista in (("turnos", turnos), ("pacientes", pacientes),
+                          ("medicos", medicos), ("especialidades", especialidades)):
+        anchos = [vista.tree.column(c, "width") for c in vista.tree["columns"]]
+        assert anchos == [escalar(raiz, a) for a in ANCHOS_BASE[nombre]], nombre

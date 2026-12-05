@@ -1,24 +1,26 @@
 # Turnero Médico — UTN (TPDAO)
 
-Sistema de gestión de turnos médicos para una clínica hospitalaria. Aplicación de escritorio construida con Python + Tkinter y MySQL, aplicando la arquitectura **Entity-Control-Boundary (ECB)** de Jacobson.
+![Sección Turnos: filtros por fecha y estado, barra de acciones y cada turno con el color de su estado](assets/screenshots/turnos.png)
 
-Desarrollado como trabajo práctico integrador para la materia **Desarrollo de Aplicaciones con Objetos** — UTN-FRC.
+| Pacientes | Médicos |
+|-----------|---------|
+| ![Sección Pacientes](assets/screenshots/pacientes.png) | ![Sección Médicos](assets/screenshots/medicos.png) |
+
+| Especialidades | Programar turno |
+|----------------|-----------------|
+| ![Sección Especialidades](assets/screenshots/especialidades.png) | ![Programar turno, paso 3: horarios disponibles del médico](assets/screenshots/programar_turno.png) |
+
+| Reportes |
+|----------|
+| ![Sección Reportes](assets/screenshots/reportes.png) |
+
+Capturas de la app con la escala de Windows al 150 % y los datos de ejemplo de `data/sql/inserts.sql` (los horarios libres de Programar turno se generaron con `data/generar_turnos.py`).
 
 ---
 
-## Capturas
+Sistema de gestión de turnos médicos para una clínica hospitalaria. Aplicación de escritorio construida con Python + Tkinter y MySQL, aplicando la arquitectura **Entity-Control-Boundary (ECB)** de Jacobson.
 
-| Turnos | Pacientes |
-|--------|-----------|
-| ![Pestaña turnos](assets/screenshots/turnos.png) | ![Pestaña pacientes](assets/screenshots/pacientes.png) |
-
-| Médicos | Especialidades |
-|---------|----------------|
-| ![Pestaña médicos](assets/screenshots/medicos.png) | ![Pestaña especialidades](assets/screenshots/especialidades.png) |
-
-| Reportes | Programar turno |
-|----------|-----------------|
-| ![Pestaña reportes](assets/screenshots/reportes.png) | ![Dialog programar turno](assets/screenshots/programar_turno.png) |
+Desarrollado como trabajo práctico integrador para la materia **Desarrollo de Aplicaciones con Objetos** — UTN-FRC.
 
 ---
 

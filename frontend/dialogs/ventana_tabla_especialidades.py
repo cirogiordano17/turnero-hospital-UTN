@@ -2,13 +2,13 @@ import tkinter as tk
 from tkinter import ttk
 
 from frontend.styles.paleta import FUENTES, PALETA
-from frontend.styles.theme import activar_fila_bajo_mouse
+from frontend.styles.theme import activar_fila_bajo_mouse, escalar
 
 class VentanaTablaEspecialidades(tk.Toplevel):
     def __init__(self, parent, datos, fecha_inicio, fecha_fin):
         super().__init__(parent)
         self.title("Turnos por especialidad")
-        self.geometry("1000x550")
+        self.geometry("{}x{}".format(*escalar(self, (1000, 550))))
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
         self.configure(background=PALETA["fondo"])
@@ -27,7 +27,7 @@ class VentanaTablaEspecialidades(tk.Toplevel):
         tree = ttk.Treeview(frame, columns=cols, show="headings")
         for c in cols:
             tree.heading(c, text=c)
-            tree.column(c, width=150)
+            tree.column(c, width=escalar(self, 150))
 
         for fila in datos:
             tree.insert("", "end", values=(

@@ -12,7 +12,7 @@ from data.database import Database
 import ttkbootstrap as tb
 
 from frontend.styles.paleta import COLORES_HORARIO_PROVISORIOS, FUENTES, PALETA
-from frontend.styles.theme import OPCIONES_LISTA, OPCIONES_TEXTO_MULTILINEA
+from frontend.styles.theme import OPCIONES_LISTA, OPCIONES_TEXTO_MULTILINEA, escalar
 from frontend.widgets.scrollable_frame import ScrollableFrame
 
 
@@ -23,13 +23,13 @@ class ProgramarTurnoDialog:
         self.window.title("Programar Nuevo Turno")
         screen_w = self.window.winfo_screenwidth()
         screen_h = self.window.winfo_screenheight()
-        w = min(950, int(screen_w * 0.9))
-        h = min(750, int(screen_h * 0.85))
+        w = min(escalar(self.window, 950), int(screen_w * 0.9))
+        h = min(escalar(self.window, 750), int(screen_h * 0.85))
         x = (screen_w - w) // 2
         y = (screen_h - h) // 2
         self.window.geometry(f"{w}x{h}+{x}+{y}")
         self.window.resizable(True, True)
-        self.window.minsize(700, 500)
+        self.window.minsize(*escalar(self.window, (700, 500)))
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
         self.window.configure(background=PALETA["fondo"])
@@ -352,15 +352,17 @@ class ProgramarTurnoDialog:
         turnos_fecha = turnos_por_fecha.get(fecha_seleccionada, [])
         
         if not turnos_fecha:
-            self.canvas_turnos.create_text(200, 50, text="No hay turnos disponibles para esta fecha", 
+            self.canvas_turnos.create_text(*escalar(self.canvas_turnos, (200, 50)), text="No hay turnos disponibles para esta fecha", 
                                           font=FUENTES["texto"], fill=PALETA["texto_secundario"])
             return
         
         # Configurar canvas
-        y_inicio = 20
-        x_inicio = 20
-        ancho_celda = 140
-        alto_celda = 50
+        # Las medidas de la grilla crecen con la escala de la pantalla, como
+        # la letra de las celdas.
+        y_inicio = escalar(self.canvas_turnos, 20)
+        x_inicio = escalar(self.canvas_turnos, 20)
+        ancho_celda = escalar(self.canvas_turnos, 140)
+        alto_celda = escalar(self.canvas_turnos, 50)
         # Colores de horario libre y ocupado: quedan como estaban hasta el
         # rediseño de esta pantalla (excepción de RF-10 de la spec 001).
         libre = COLORES_HORARIO_PROVISORIOS["libre"]

@@ -4,7 +4,7 @@ from tkinter import ttk, messagebox
 import ttkbootstrap as tb
 
 from frontend.styles.paleta import FUENTES, PALETA
-from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, escalar
 
 
 class ModificarEspecialidadDialog:
@@ -13,7 +13,7 @@ class ModificarEspecialidadDialog:
         self.especialidad_data = especialidad_data
         self.window = tk.Toplevel(parent)
         self.window.title("Modificar Especialidad")
-        self.window.geometry("550x450")
+        self.window.geometry("{}x{}".format(*escalar(self.window, (550, 450))))
         self.window.resizable(False, False)
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).

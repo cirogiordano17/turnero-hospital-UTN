@@ -11,7 +11,7 @@ from data.database import Database
 import ttkbootstrap as tb
 
 from frontend.styles.paleta import FUENTES, PALETA
-from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, activar_fila_bajo_mouse
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, activar_fila_bajo_mouse, escalar
 from .agregar_receta_dialog import AgregarRecetaDialog
 
 
@@ -30,11 +30,11 @@ class AtenderTurnoDialog:
         self.window.title("Atender Turno - Registrar Historial Clínico")
         screen_w = self.window.winfo_screenwidth()
         screen_h = self.window.winfo_screenheight()
-        w = min(720, int(screen_w * 0.9))
-        h = min(700, int(screen_h * 0.85))
+        w = min(escalar(self.window, 720), int(screen_w * 0.9))
+        h = min(escalar(self.window, 700), int(screen_h * 0.85))
         self.window.geometry(f"{w}x{h}+{(screen_w-w)//2}+{(screen_h-h)//2}")
         self.window.resizable(True, True)
-        self.window.minsize(600, 500)
+        self.window.minsize(*escalar(self.window, (600, 500)))
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
         self.window.configure(background=PALETA["fondo"])
@@ -151,7 +151,7 @@ Horario: {turno_data['horario']}"""
         
         for col, text, width in headers:
             self.tree_recetas.heading(col, text=text)
-            self.tree_recetas.column(col, width=width)
+            self.tree_recetas.column(col, width=escalar(self.window, width))
         
         self.tree_recetas.pack(fill="both", expand=True)
         self.tree_recetas.bind("<Button-1>", self._on_receta_click)

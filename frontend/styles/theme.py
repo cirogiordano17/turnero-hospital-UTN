@@ -8,6 +8,7 @@ from tkinter import font as tkfont
 
 from ttkbootstrap import Style
 from ttkbootstrap.style.theme import ThemeDefinition
+from ttkbootstrap.utils import scale_size
 
 from .paleta import COLORES_ESTADO_TURNO, FUENTES, PALETA
 
@@ -79,6 +80,20 @@ OPCIONES_LISTA = {
 ETIQUETA_BAJO_MOUSE = "bajo_mouse"
 
 
+def escalar(widget, medida):
+    """
+    Pasa una medida en píxeles (un número o una tupla de números) a la
+    escala de la pantalla: igual con la escala de Windows al 100 %, 1,5 veces
+    más grande al 150 %. La app dibuja en la resolución real de la pantalla
+    (`high_dpi=True` en `run_app`) y la letra crece sola con la escala; las
+    medidas que le hacen lugar al texto (anchos de columna, alto de fila,
+    tamaño de las ventanas) tienen que crecer igual o el texto queda cortado.
+    """
+    if isinstance(medida, (tuple, list)):
+        return tuple(scale_size(widget, m) for m in medida)
+    return scale_size(widget, medida)
+
+
 def aplicar_tema(root):
     """
     Activa el tema "clinica_serena" en la ventana `root` y ajusta fuentes,
@@ -94,7 +109,7 @@ def aplicar_tema(root):
     estilo.theme_use(NOMBRE_TEMA)
 
     _aplicar_fuentes(root, estilo)
-    _aplicar_estilos_propios(estilo)
+    _aplicar_estilos_propios(root, estilo)
     _aplicar_estados_de_botones(estilo)
     _devolver_barra_espaciadora(root)
 
@@ -119,12 +134,15 @@ def _aplicar_fuentes(root, estilo):
     estilo.configure("Treeview.Heading", font=FUENTES["etiqueta"])
 
 
-def _aplicar_estilos_propios(estilo):
-    """Estilos de la barra lateral, del encabezado y de las tablas."""
-    estilo.configure("TButton", padding=6)
-    estilo.configure("TLabel", padding=4)
+def _aplicar_estilos_propios(root, estilo):
+    """
+    Estilos de la barra lateral, del encabezado y de las tablas. Los rellenos
+    y el alto de fila pasan por `escalar`, para que crezcan con la letra.
+    """
+    estilo.configure("TButton", padding=escalar(root, 6))
+    estilo.configure("TLabel", padding=escalar(root, 4))
     # La fila seleccionada usa los colores selectbg/selectfg del tema.
-    estilo.configure("Treeview", rowheight=28)
+    estilo.configure("Treeview", rowheight=escalar(root, 28))
     # Indicador de foco de las tablas (RF-13): el borde pasa al color de foco,
     # igual que en los campos de texto. Sin esto el borde no cambiaba.
     estilo.map("Treeview", bordercolor=[("focus", PALETA["foco"])])
@@ -156,7 +174,7 @@ def _aplicar_estilos_propios(estilo):
     # Margen interno de los botones de la barra lateral, para que cada
     # sección ocupe una franja cómoda de clic.
     for nombre_estilo in ("Lateral.TButton", "LateralActiva.TButton"):
-        estilo.configure(nombre_estilo, padding=(18, 10), borderwidth=0)
+        estilo.configure(nombre_estilo, padding=escalar(root, (18, 10)), borderwidth=0)
     estilo.configure("Lateral.TFrame", background=PALETA["barra_lateral"])
 
     # Encabezado: nombre de la sección activa y fecha de hoy.

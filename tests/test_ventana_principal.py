@@ -21,6 +21,7 @@ from frontend.styles.theme import (
     activar_colores_por_estado,
     activar_fila_bajo_mouse,
     aplicar_tema,
+    escalar,
     etiqueta_estado,
 )
 
@@ -222,7 +223,7 @@ def test_estilo_estados_treeview(raiz):
                       PALETA["foco"])
         assert str(estilo.lookup("Estados.Treeview", "rowheight")) == str(
             estilo.lookup("Treeview", "rowheight"))
-        assert str(estilo.lookup("Estados.Treeview", "rowheight")) == "28"
+        assert str(estilo.lookup("Estados.Treeview", "rowheight")) == str(escalar(raiz, 28))
         assert _misma(estilo.lookup("Estados.Treeview", "background", ["selected"]),
                       PALETA["fila_seleccionada"])
 
@@ -289,6 +290,30 @@ def test_tamano_minimo():
     assert tamano_minimo(1024, 600) == (1024, 600)
     assert tamano_minimo(1024, 768) == (1024, 640)
     assert tamano_minimo(1280, 600) == (1100, 600)
+
+
+def test_tamano_minimo_con_escala():
+    """RF-18 con la escala de Windows al 150 %: el mínimo llega en píxeles reales (1650×960)."""
+    assert tamano_minimo(1920, 1080, minimo=(1650, 960)) == (1650, 960)
+    # Pantalla más chica que el mínimo escalado: se usa la pantalla.
+    assert tamano_minimo(1366, 768, minimo=(1650, 960)) == (1366, 768)
+
+
+def test_escalar_usa_la_escala_de_la_pantalla(raiz):
+    """Las medidas en píxeles crecen con la escala de Windows (1 al 100 %, 1,5 al 150 %)."""
+    from ttkbootstrap.utils import scale_size
+
+    assert escalar(raiz, 100) == scale_size(raiz, 100)
+    assert escalar(raiz, 100) >= 100
+    assert escalar(raiz, (10, 20)) == (scale_size(raiz, 10), scale_size(raiz, 20))
+
+
+def test_alto_de_fila_escalado(raiz):
+    """El alto de fila de las tablas crece con la escala, para que la letra no quede apretada."""
+    import ttkbootstrap as tb
+
+    aplicar_tema(raiz)
+    assert int(tb.Style().lookup("Treeview", "rowheight")) == escalar(raiz, 28)
 
 
 def test_orden_y_seccion_inicial(marco):

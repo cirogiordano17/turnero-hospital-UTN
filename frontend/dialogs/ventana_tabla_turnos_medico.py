@@ -2,14 +2,14 @@ import tkinter as tk
 from tkinter import ttk
 
 from frontend.styles.paleta import FUENTES, PALETA
-from frontend.styles.theme import activar_fila_bajo_mouse
+from frontend.styles.theme import activar_fila_bajo_mouse, escalar
 
 
 class VentanaTablaTurnosMedico(tk.Toplevel):
     def __init__(self, parent, datos, fecha_inicio, fecha_fin):
         super().__init__(parent)
         self.title("Listado de turnos por médico")
-        self.geometry("1200x600")
+        self.geometry("{}x{}".format(*escalar(self, (1200, 600))))
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
         self.configure(background=PALETA["fondo"])
@@ -42,7 +42,7 @@ class VentanaTablaTurnosMedico(tk.Toplevel):
 
         for col, text, width in headers:
             tree.heading(col, text=text)
-            tree.column(col, width=width, anchor="center" if col != "medico" else "w")
+            tree.column(col, width=escalar(self, width), anchor="center" if col != "medico" else "w")
 
         # Scrollbar
         scrollbar = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)

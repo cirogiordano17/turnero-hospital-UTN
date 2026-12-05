@@ -4,6 +4,7 @@ from tkinter import ttk, messagebox
 import ttkbootstrap as tb
 from ttkbootstrap.widgets import DateEntry
 
+from frontend.styles.theme import escalar
 from frontend.styles.paleta import FUENTES, PALETA
 
 
@@ -14,7 +15,7 @@ class FiltrFechasDialog(tk.Toplevel):
         super().__init__(parent)
         self.callback = callback
         self.title("Filtrar por Fechas")
-        self.geometry("400x250")
+        self.geometry("{}x{}".format(*escalar(self, (400, 250))))
         self.resizable(False, False)
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
@@ -24,7 +25,7 @@ class FiltrFechasDialog(tk.Toplevel):
         # El alto se toma del contenido: con un alto fijo de 250 los botones
         # Generar y Cancelar quedaban fuera de la ventana.
         self.update_idletasks()
-        self.geometry(f"400x{self.winfo_reqheight()}")
+        self.geometry(f"{escalar(self, 400)}x{self.winfo_reqheight()}")
 
     def _build_ui(self):
         frame = ttk.Frame(self, padding=20)

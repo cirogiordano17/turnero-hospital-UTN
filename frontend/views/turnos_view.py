@@ -5,7 +5,7 @@ from datetime import date
 import ttkbootstrap as tb
 
 from entities.turno import turno_con_acciones
-from ..styles.theme import activar_colores_por_estado, activar_fila_bajo_mouse, etiqueta_estado
+from ..styles.theme import activar_colores_por_estado, activar_fila_bajo_mouse, escalar, etiqueta_estado
 from ..widgets.tabla_acciones import Accion, TablaConAcciones
 from ..controllers.turno_controller import TurnoController
 from ..dialogs.programar_turno_dialog import ProgramarTurnoDialog
@@ -68,8 +68,8 @@ class TurnosView(ttk.Frame):
         lista_frame.pack(fill="both", expand=True)
 
         # height es la cantidad de filas que pide al abrir; con 10 la sección
-        # entra completa en la pantalla de referencia, que la app ve de
-        # 1280×720 (RF-23 de la spec 002). Si sobra lugar, la tabla crece.
+        # entra completa en la pantalla de referencia (1920×1080 al 150 %,
+        # RF-23 de la spec 002). Si sobra lugar, la tabla crece.
         self.tree = ttk.Treeview(lista_frame, columns=COLUMNAS, show="headings", height=10)
 
         anchos = {"ID": 50, "Paciente": 140, "Médico": 140, "Consult.": 60,
@@ -77,7 +77,8 @@ class TurnosView(ttk.Frame):
         centradas = {"ID", "Consult.", "Fecha", "Horario", "Estado"}
         for columna in COLUMNAS:
             self.tree.heading(columna, text=columna)
-            self.tree.column(columna, width=anchos[columna],
+            # El ancho crece con la escala de la pantalla, como la letra.
+            self.tree.column(columna, width=escalar(self, anchos[columna]),
                              anchor="center" if columna in centradas else "w")
 
         scrollbar = ttk.Scrollbar(lista_frame, orient="vertical", command=self.tree.yview)

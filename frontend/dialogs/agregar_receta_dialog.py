@@ -11,7 +11,7 @@ from data.database import Database
 import ttkbootstrap as tb
 
 from frontend.styles.paleta import FUENTES, PALETA
-from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, activar_fila_bajo_mouse
+from frontend.styles.theme import OPCIONES_TEXTO_MULTILINEA, activar_fila_bajo_mouse, escalar
 
 
 class AgregarRecetaDialog:
@@ -21,11 +21,11 @@ class AgregarRecetaDialog:
         self.window.title("Agregar Receta")
         screen_w = self.window.winfo_screenwidth()
         screen_h = self.window.winfo_screenheight()
-        w = min(720, int(screen_w * 0.9))
-        h = min(620, int(screen_h * 0.85))
+        w = min(escalar(self.window, 720), int(screen_w * 0.9))
+        h = min(escalar(self.window, 620), int(screen_h * 0.85))
         self.window.geometry(f"{w}x{h}+{(screen_w-w)//2}+{(screen_h-h)//2}")
         self.window.resizable(True, True)
-        self.window.minsize(580, 450)
+        self.window.minsize(*escalar(self.window, (580, 450)))
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
         self.window.configure(background=PALETA["fondo"])
@@ -75,10 +75,10 @@ class AgregarRecetaDialog:
         self.tree.heading("cant", text="Cant.")
         self.tree.heading("indicacion", text="Indicación")
         
-        self.tree.column("medicamento", width=180)
-        self.tree.column("dosis", width=100)
-        self.tree.column("cant", width=60)
-        self.tree.column("indicacion", width=250)
+        self.tree.column("medicamento", width=escalar(self.window, 180))
+        self.tree.column("dosis", width=escalar(self.window, 100))
+        self.tree.column("cant", width=escalar(self.window, 60))
+        self.tree.column("indicacion", width=escalar(self.window, 250))
         
         scroll = ttk.Scrollbar(med_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
@@ -167,7 +167,7 @@ class AgregarMedicamentoDialog:
         self.medicamento_data = None
         self.window = tk.Toplevel(parent)
         self.window.title("Agregar Medicamento")
-        self.window.geometry("580x420")
+        self.window.geometry("{}x{}".format(*escalar(self.window, (580, 420))))
         self.window.resizable(False, False)
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).

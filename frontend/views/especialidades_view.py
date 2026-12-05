@@ -3,7 +3,7 @@ from tkinter import ttk, messagebox
 
 import ttkbootstrap as tb
 
-from ..styles.theme import activar_fila_bajo_mouse
+from ..styles.theme import activar_fila_bajo_mouse, escalar
 from ..widgets.tabla_acciones import Accion, TablaConAcciones
 from ..controllers.especialidades_controller import EspecialidadesController
 from ..dialogs.crear_especialidad_dialog import CrearEspecialidadDialog
@@ -56,7 +56,8 @@ class EspecialidadesView(ttk.Frame):
 
         for col, text, width in headers:
             self.tree.heading(col, text=text)
-            self.tree.column(col, width=width)
+            # El ancho crece con la escala de la pantalla, como la letra.
+            self.tree.column(col, width=escalar(self, width))
 
         scrollbar = ttk.Scrollbar(lista_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscroll=scrollbar.set)

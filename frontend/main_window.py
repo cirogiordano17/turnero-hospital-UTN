@@ -9,7 +9,7 @@ from .views.pacientes_view import PacientesView
 from .views.medicos_view import MedicosView
 from .views.especialidades_view import EspecialidadesView
 from .views.reportes_view import ReportesView
-from .styles.theme import aplicar_tema
+from .styles.theme import aplicar_tema, escalar
 
 from boundary.persistence.database import Database
 from boundary.persistence.notificacion_dao import NotificacionDAO
@@ -39,12 +39,14 @@ ANCHO_MINIMO = 1100
 ALTO_MINIMO = 640
 
 
-def tamano_minimo(ancho_pantalla: int, alto_pantalla: int) -> tuple[int, int]:
+def tamano_minimo(ancho_pantalla: int, alto_pantalla: int,
+                  minimo: tuple[int, int] = (ANCHO_MINIMO, ALTO_MINIMO)) -> tuple[int, int]:
     """
-    Tamaño mínimo de la ventana restaurada: 1100×640, salvo que la pantalla
-    sea más chica; en ese caso, el tamaño de la pantalla (RF-18).
+    Tamaño mínimo de la ventana restaurada: `minimo` (1100×640, o esa medida
+    escalada con la escala de Windows), salvo que la pantalla sea más chica;
+    en ese caso, el tamaño de la pantalla (RF-18).
     """
-    return min(ANCHO_MINIMO, ancho_pantalla), min(ALTO_MINIMO, alto_pantalla)
+    return min(minimo[0], ancho_pantalla), min(minimo[1], alto_pantalla)
 
 
 class MarcoPrincipal(ttk.Frame):
@@ -180,20 +182,21 @@ SECCIONES = [
 
 def run_app() -> None:
     # Ventana de ttkbootstrap: trae el manejo de estilos que usa el tema.
-    # high_dpi=False deja que Windows agrande la ventana entera cuando la
-    # pantalla tiene escala mayor a 100 %, como hasta ahora. Con True, los
-    # textos crecen pero los anchos fijos en píxeles (columnas, tamaño de la
-    # ventana) no, y las columnas de las tablas quedan cortadas.
-    root = tb.Window(title="Turnero Médico – Hospital DAO", high_dpi=False)
+    # high_dpi=True: la app dibuja en la resolución real de la pantalla, así
+    # que con la escala de Windows mayor a 100 % se ve nítida (con False,
+    # Windows agranda la imagen de la ventana y se ve borrosa). La letra
+    # crece sola; las medidas en píxeles pasan por `escalar` (ADR-003).
+    root = tb.Window(title="Turnero Médico – Hospital DAO", high_dpi=True)
 
     aplicar_tema(root)
 
     # Abre maximizada (RF-17). Si el usuario la restaura, no se puede achicar
-    # por debajo del mínimo (RF-18). El tamaño de pantalla que da Tk está en
-    # las mismas unidades que el mínimo, así que la comparación es directa.
+    # por debajo del mínimo (RF-18). Tk da el tamaño de pantalla en píxeles
+    # reales, así que el mínimo se escala antes de comparar.
     # Al restaurarla queda en ese mínimo; si no, Tk usa el tamaño que pide
     # el contenido y la ventana puede quedar debajo de la barra de tareas.
-    ancho, alto = tamano_minimo(root.winfo_screenwidth(), root.winfo_screenheight())
+    ancho, alto = tamano_minimo(root.winfo_screenwidth(), root.winfo_screenheight(),
+                                minimo=escalar(root, (ANCHO_MINIMO, ALTO_MINIMO)))
     root.minsize(ancho, alto)
     root.geometry(f"{ancho}x{alto}")
     root.state("zoomed")

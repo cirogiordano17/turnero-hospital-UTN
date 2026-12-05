@@ -165,6 +165,9 @@ El color destructivo es solo para acciones que destruyen o cancelan datos (por e
 Ninguna.
 
 ## Cambios
+- 2026-12-04 — Escala de pantalla (ADR-003), aprobado por el usuario.
+  - Antes: la app dejaba que Windows agrandara la ventana entera con la escala mayor a 100 % (`high_dpi=False`) y se veía borrosa. 1100×640 (RF-18) era una medida en píxeles de la app.
+  - Ahora: la app dibuja en la resolución real de la pantalla y se ve nítida. 1100×640 es la medida con la escala al 100 %; al 150 % son 1650×960 píxeles reales, el mismo tamaño en pantalla. Lo que pide cada requisito no cambia.
 - 2026-12-03 — RF-13 (indicador de foco), aprobado por el usuario.
   - Antes: el indicador era siempre #0F6E78, con 3:1 contra el fondo de la ventana y la superficie.
   - Ahora: es #0F6E78 en campos, tablas y elementos sin relleno, y #FFFFFF sobre el relleno en los botones principal y destructivo. El contraste se mide contra el color sobre el que se dibuja.

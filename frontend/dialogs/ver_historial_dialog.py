@@ -2,14 +2,14 @@ import tkinter as tk
 from tkinter import ttk
 
 from frontend.styles.paleta import FUENTES, PALETA
-from frontend.styles.theme import activar_fila_bajo_mouse
+from frontend.styles.theme import activar_fila_bajo_mouse, escalar
 
 
 class VerHistorialDialog:
     def __init__(self, parent, nombre, apellido, historial):
         self.window = tk.Toplevel(parent)
         self.window.title("Historial Clínico")
-        self.window.geometry("900x600")
+        self.window.geometry("{}x{}".format(*escalar(self.window, (900, 600))))
         self.window.resizable(True, True)
         # Fondo de la ventana con el color de la paleta (la ventana de Tk
         # clásica usa el gris del sistema si no se le indica otro).
@@ -49,7 +49,7 @@ class VerHistorialDialog:
         
         for col, text, width in headers:
             self.tree.heading(col, text=text)
-            self.tree.column(col, width=width)
+            self.tree.column(col, width=escalar(self.window, width))
         
         scrollbar = ttk.Scrollbar(tabla_frame, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscroll=scrollbar.set)
