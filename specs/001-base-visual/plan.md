@@ -61,7 +61,7 @@ Es un archivo de datos y funciones puras, sin Tkinter, así los tests lo importa
 - `PARES_FOCO`: una lista de tuplas `(indicador, fondo)` con los 5 pares de la tabla "Pares del indicador de foco" de la spec, con mínimo 3,0 (RF-13):
   - `principal` sobre `superficie` y sobre `fondo`;
   - `blanco` sobre `principal`, sobre `destructivo` y sobre `barra_lateral`.
-- `COLORES_HORARIO_PROVISORIOS`: los colores actuales de libre y ocupado de Programar turno (`programar_turno_dialog.py:394-408`). Es la excepción de RF-10, con un comentario "hasta la spec 002".
+- `COLORES_HORARIO_PROVISORIOS`: los colores actuales de libre y ocupado de Programar turno (`programar_turno_dialog.py:394-408`). Es la excepción de RF-10, con un comentario "hasta la spec 005" (antes decía "hasta la spec 002"; la spec 002 pasó el plazo a la 005).
 - `FAMILIA = "Segoe UI"` y `FUENTES`: la lista cerrada de la spec → `texto (Segoe UI, 10)`, `etiqueta (Segoe UI Semibold, 10)`, `lateral (Segoe UI, 11)`, `titulo_recuadro (Segoe UI Semibold, 12)`, `titulo_encabezado (Segoe UI Semibold, 18)`.
 - `contraste(color_a, color_b) -> float`: la fórmula WCAG 2.1.
 

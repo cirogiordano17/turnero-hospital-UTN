@@ -18,4 +18,4 @@ Principios innegociables. Toda spec, plan y tarea debe cumplirlos. Si algo acá 
 
 8. **Historial y créditos intactos.** El proyecto es grupal: no se reescribe la historia de git ni se quitan créditos de los integrantes.
 
-9. **Los datos no se borran, se dan de baja.** Pacientes, médicos, turnos, historiales y recetas se desactivan (`activo = 0`) o cambian de estado; no se eliminan. El código actual todavía borra en cascada (deuda 4 en `docs/architecture.md`): no se suma código nuevo que borre.
+9. **Los datos no se borran, se dan de baja.** Pacientes, médicos, especialidades, turnos, historiales y recetas se desactivan (`activo = 0`) o cambian de estado; no se eliminan. El código actual todavía borra en cascada (deuda 4 en `docs/architecture.md`): no se suma código nuevo que borre.

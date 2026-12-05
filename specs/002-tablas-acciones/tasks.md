@@ -149,7 +149,7 @@ Desde T3, la app con el código nuevo se prueba contra la base descartable `turn
   - Decisión: cada vista arma los datos de Modificar con los valores de la fila elegida (`_datos_de_fila`) y pasa el identificador a `int`, como Turnos. Antes la tabla devolvía números donde el texto parecía número; ahora los valores llegan como texto, así que el teléfono ya no pierde un 0 inicial. Descartado: guardar los registros de la carga y buscarlos por clave, igual que en T8. Fuera del plan: en Médicos, después de los dos pasos del diseño 4 la fila seguía 11 px más ancha que el lugar disponible; se achicaron los márgenes de esa fila (de 15 a 10 entre grupos y de 10 a 5 entre rótulo y campo), sin cambiar textos ni controles. Descartado: achicar más los campos, porque la lista de especialidades ya está en 18 caracteres.
   - Visto de paso (no se cambia): `_dar_de_baja_paciente` muestra el aviso de éxito aunque el controlador responda `(False, mensaje)`; ya pasaba antes de esta tarea.
 
-- [ ] **T10. Cierre: comprobación de `hospital_db`, recorrido completo y documentación.** RF-23, RF-29, RF-30, RF-31
+- [x] **T10. Cierre: comprobación de `hospital_db`, recorrido completo y documentación.** RF-23, RF-29, RF-30, RF-31
   - La migración en `hospital_db` ya se corrió (2026-12-04, después de T4): comprobar que la app abre contra ella con las especialidades en las listas.
   - Recorrido de RF-31 contra `turnero-mysql`: programar, atender con receta, cancelar y marcar inasistencia; alta, modificación y baja de paciente, médico y especialidad; historial; Alt+1 a Alt+5.
   - RF-23 en los dos casos, en el equipo al 150 % sin cambiar resolución ni escala (ventana achicada al mínimo, que la app ve de 1100×640, y maximizada, que ve 1280×720), con una captura por sección en cada caso. RF-31: RF-19 de la 001 con la ventana maximizada en el equipo, en las cinco secciones.
@@ -167,3 +167,10 @@ Desde T3, la app con el código nuevo se prueba contra la base descartable `turn
     - las 8 capturas de RF-23 y las 5 de RF-19 de la 001 muestran todo sin cortes ni desplazamiento a los costados;
     - la búsqueda no encuentra ningún borrado de especialidades;
     - los tests están en verde y la spec puede pasar a "implementada".
+  - **Hecha el 2026-12-04.** Detalle en `docs/historial/2026-12-04-tablas-acciones.md`.
+    - `hospital_db`: la app abre con las 6 especialidades en la tabla, el filtro de Médicos, Crear médico y Programar turno. Solo lectura: el script de prueba anuló los recordatorios y la inasistencia automática (al abrir, la app escribe en la base).
+    - Recorrido de RF-31 contra `turnero-mysql` sin diferencias ni tracebacks (teclas reales en la ventana y en los cuadros del sistema; campos de los diálogos llenados por el script y botones con `invoke()`). Datos creados: especialidad 996, médico 99960 y paciente 99960 ("T10"), dados de baja al final; turno 1401 programado y atendido con la receta 9 (PDF generado fuera del repo); 1009 Cancelado y 1456 Inasistencia, con su fila en `cambio_estado`.
+    - RF-23 y RF-19 de la 001 en el equipo con 1920×1080 al 150 % (la app ve 1280×720): nueve capturas (cinco maximizadas, cuatro al mínimo; las maximizadas sirven para los dos requisitos), todo completo y sin desplazamiento a los costados. Medidas en el historial.
+    - RF-30: único `DELETE` del código sobre `Agenda`; ninguna clave foránea borra una especialidad.
+    - Documentación: `docs/domain.md`, `docs/constitution.md` (principio 9), `docs/architecture.md` (deuda 2 de 7 a 5 archivos, `widgets/tabla_acciones.py`, deuda 10), `docs/glosario.md` (Transacción, Migración, Baja lógica), spec y plan 001 ("spec 005"), historial nuevo. Tests 328/328.
+    - Decisión: la spec queda en "aprobada" hasta la validación RF por RF (`/sdd-validate 002-tablas-acciones`). Descartado: marcarla "implementada" acá, porque la validación la hace el revisor.
